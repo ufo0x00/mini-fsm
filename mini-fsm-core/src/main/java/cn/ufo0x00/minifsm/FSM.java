@@ -81,12 +81,12 @@ public class FSM {
             return false;
         }
         // 起点和终点必须都是已定义的状态
-        if (getState(fromStateId) == null || getState(toStateId) == null) {
+        if (Objects.isNull(getState(fromStateId)) || Objects.isNull(getState(toStateId))) {
             return false;
         }
         // 存在对应的边即允许跳转
         for (FSMEdge edge : edges) {
-            if (edge.getFromId().equals(fromStateId) && edge.getToId().equals(toStateId)) {
+            if (Objects.equals(edge.getFromId(), fromStateId) && Objects.equals(edge.getToId(), toStateId)) {
                 return true;
             }
         }
@@ -120,9 +120,9 @@ public class FSM {
     private <T> FSMEvent<T> buildEvent(String name, String fromStateId, String toStateId, T data) {
         FSMEvent<T> event = new FSMEvent<>(name, id, fromStateId, toStateId, data);
         FSMState fromState = getState(fromStateId);
-        event.setStartState(fromState != null && FSMConstant.STATE_TYPE_START.equals(fromState.getType()));
+        event.setStartState(Objects.nonNull(fromState) && FSMConstant.STATE_TYPE_START.equals(fromState.getType()));
         FSMState toState = getState(toStateId);
-        event.setEndState(toState != null && FSMConstant.STATE_TYPE_END.equals(toState.getType()));
+        event.setEndState(Objects.nonNull(toState) && FSMConstant.STATE_TYPE_END.equals(toState.getType()));
         return event;
     }
 

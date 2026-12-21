@@ -1,5 +1,9 @@
 package cn.ufo0x00.minifsm;
 
+import java.util.Collection;
+import java.util.Map;
+import java.util.Objects;
+
 /**
  * 状态机中的工具类
  */
@@ -33,6 +37,39 @@ public class FSMUtil implements FSMConstant {
      */
     public static boolean isBlank(String str) {
         return trimToNull(str) == null;
+    }
+
+    /**
+     * 是否为空
+     *
+     * @param collection
+     * @return
+     */
+    public static boolean isEmpty(Collection<?> collection) {
+        return Objects.isNull(collection) || collection.isEmpty();
+    }
+
+    /**
+     * 是否为空
+     *
+     * @param map
+     * @return
+     */
+    public static boolean isEmpty(Map<?, ?> map) {
+        return Objects.isNull(map) || map.isEmpty();
+    }
+
+    /**
+     * 比对是否相等
+     *
+     * @param left
+     * @param right
+     * @return
+     */
+    public static boolean equalsIgnoreCase(String left, String right) {
+        left = trimToEmpty(left);
+        right = trimToEmpty(right);
+        return !isBlank(left) && !isBlank(right) && left.equalsIgnoreCase(right);
     }
 
 }

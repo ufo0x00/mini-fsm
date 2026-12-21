@@ -6,6 +6,7 @@ import cn.ufo0x00.minifsm.FSMEventManager;
 import cn.ufo0x00.minifsm.FSMException;
 import cn.ufo0x00.minifsm.FSMFactory;
 import cn.ufo0x00.minifsm.FSMXmlResolver;
+import cn.ufo0x00.minifsm.FSMUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
@@ -66,7 +67,7 @@ public class MiniFsmAutoConfiguration {
         private void loadFsms() {
             ResourcePatternResolver resourceResolver = new PathMatchingResourcePatternResolver(applicationContext);
             List<String> locations = properties.getLocations();
-            if (locations == null || locations.isEmpty()) {
+            if (FSMUtil.isEmpty(locations)) {
                 LOGGER.warn("mini fsm load, no locations configured");
                 return;
             }
@@ -104,7 +105,7 @@ public class MiniFsmAutoConfiguration {
         @SuppressWarnings("unchecked")
         private void registerEventHandlers() {
             Map<String, FSMEventHandler> handlers = applicationContext.getBeansOfType(FSMEventHandler.class);
-            if (handlers.isEmpty()) {
+            if (FSMUtil.isEmpty(handlers)) {
                 return;
             }
             for (FSMEventHandler handler : handlers.values()) {

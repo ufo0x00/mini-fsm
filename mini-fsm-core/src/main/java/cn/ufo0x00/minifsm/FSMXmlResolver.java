@@ -21,6 +21,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -45,7 +46,7 @@ public class FSMXmlResolver {
      * @return
      */
     public static List<FSM> resolve(InputStream in) {
-        if (in == null) {
+        if (Objects.isNull(in)) {
             throw new FSMException("FSM xml resolve error, input stream is null");
         }
         try {
@@ -61,7 +62,7 @@ public class FSMXmlResolver {
     }
 
     public static List<FSM> resolve(Path path) {
-        if (path == null) {
+        if (Objects.isNull(path)) {
             throw new FSMException("FSM xml resolve error, path is null");
         }
         try (InputStream in = Files.newInputStream(path)) {
@@ -73,7 +74,7 @@ public class FSMXmlResolver {
     }
 
     public static List<FSM> resolve(byte[] bytes) {
-        if (bytes == null) {
+        if (Objects.isNull(bytes)) {
             throw new FSMException("FSM xml resolve error, bytes is null");
         }
         return resolve(new ByteArrayInputStream(bytes));
@@ -139,11 +140,11 @@ public class FSMXmlResolver {
 
         List<FSM> resolve() {
             Element root = document.getDocumentElement();
-            if (root == null || !TAG_FSM_LIST.equals(root.getTagName())) {
+            if (Objects.isNull(root) || !TAG_FSM_LIST.equals(root.getTagName())) {
                 throw new FSMException("FSM xml resolve error, root element must be <fsm-list>");
             }
             List<Element> fsmElements = childElements(root, TAG_FSM);
-            if (fsmElements.isEmpty()) {
+            if (FSMUtil.isEmpty(fsmElements)) {
                 throw new FSMException("FSM xml resolve error, no <fsm> element found");
             }
             List<FSM> fsms = new ArrayList<>(fsmElements.size());
@@ -160,11 +161,11 @@ public class FSMXmlResolver {
 
         private FSM resolveFsm(Element fsmElement) {
             String fsmId = FSMUtil.trimToNull(fsmElement.getAttribute(ATTR_ID));
-            if (fsmId == null) {
+            if (Objects.isNull(fsmId)) {
                 throw new FSMException("FSM xml resolve error, <fsm> id is blank");
             }
             List<Element> stateElements = childElements(fsmElement, TAG_STATE);
-            if (stateElements.isEmpty()) {
+            if (FSMUtil.isEmpty(stateElements)) {
                 throw new FSMException("FSM xml resolve error, fsm [" + fsmId + "] has no <state> element");
             }
             List<FSMState> states = new ArrayList<>(stateElements.size());
@@ -197,7 +198,7 @@ public class FSMXmlResolver {
                 FSMState fromState = stateMap.get(fromId);
                 for (Element jumpElement : childElements(stateElement, TAG_JUMP)) {
                     String toId = FSMUtil.trimToNull(jumpElement.getAttribute(ATTR_TO));
-                    if (toId == null) {
+                    if (Objects.isNull(toId)) {
                         throw new FSMException("FSM xml resolve error, fsm [" + fsmId + "] state [" + fromId
                                 + "] has <jump> with blank to");
                     }
@@ -221,12 +222,12 @@ public class FSMXmlResolver {
 
         private FSMState resolveState(String fsmId, Element stateElement) {
             String stateId = FSMUtil.trimToNull(stateElement.getAttribute(ATTR_ID));
-            if (stateId == null) {
+            if (Objects.isNull(stateId)) {
                 throw new FSMException("FSM xml resolve error, fsm [" + fsmId + "] has state with blank id");
             }
             String name = FSMUtil.trimToEmpty(stateElement.getAttribute(ATTR_NAME));
             String type = FSMUtil.trimToNull(stateElement.getAttribute(ATTR_TYPE));
-            if (type == null) {
+            if (Objects.isNull(type)) {
                 type = FSMConstant.STATE_TYPE_NORMAL;
             }
             if (!FSMConstant.STATE_TYPE_START.equals(type)

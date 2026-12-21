@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
@@ -24,7 +25,7 @@ public class FSMEventManager {
      * @param handler
      */
     public static void register(FSMEventHandler handler) {
-        if (handler == null) {
+        if (Objects.isNull(handler)) {
             return;
         }
         if (!HANDLERS.contains(handler)) {
@@ -39,7 +40,7 @@ public class FSMEventManager {
      * @param event
      */
     public static void publish(FSMEvent event) {
-        if (event == null) {
+        if (Objects.isNull(event)) {
             return;
         }
         for (FSMEventHandler handler : HANDLERS) {

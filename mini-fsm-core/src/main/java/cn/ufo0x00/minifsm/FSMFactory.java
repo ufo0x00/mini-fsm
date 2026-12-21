@@ -1,6 +1,7 @@
 package cn.ufo0x00.minifsm;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -28,7 +29,7 @@ public final class FSMFactory {
         if (FSMUtil.isBlank(name)) {
             throw new FSMException("FSM register error, name is blank");
         }
-        if (fsm == null) {
+        if (Objects.isNull(fsm)) {
             throw new FSMException("FSM register error, fsm is null, name is " + name);
         }
         FSM_FACTORY.put(name.trim(), fsm);
