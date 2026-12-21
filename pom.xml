@@ -10,6 +10,30 @@
     <packaging>pom</packaging>
 
     <name>mini-fsm</name>
+    <description>最简无状态有限状态机：定义校验、状态转移回调、事件通知</description>
+    <url>https://github.com/ufo0x00/mini-fsm</url>
+
+    <licenses>
+        <license>
+            <name>MIT License</name>
+            <url>https://opensource.org/licenses/MIT</url>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <id>ufo0x00</id>
+            <name>ufo0x00</name>
+            <email>ufo0x00@outlook.com</email>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:git://github.com/ufo0x00/mini-fsm.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/ufo0x00/mini-fsm.git</developerConnection>
+        <url>https://github.com/ufo0x00/mini-fsm</url>
+    </scm>
+
     <modules>
         <module>mini-fsm-core</module>
         <module>mini-fsm-spring-boot</module>
@@ -22,6 +46,10 @@
         <slf4j.version>2.0.18</slf4j.version>
         <!-- Spring Boot 版本统一在此管理，可按需覆盖（-Dspring-boot.version=... 或直接改这里） -->
         <spring-boot.version>2.0.7.RELEASE</spring-boot.version>
+        <!-- settings.xml 中 Sonatype token 对应的 <server> id（Central Portal 的 publishingServerId） -->
+        <sonatype.server.id>sonatype</sonatype.server.id>
+        <!-- gpg可执行文件：默认走PATH里的gpg；Windows未配PATH可改成完整路径（用正斜杠），如 C:/Program Files/GnuPG/bin/gpg.exe -->
+        <gpg.executable>C:/Program Files/GnuPG/bin/gpg.exe</gpg.executable>
     </properties>
 
     <dependencyManagement>
@@ -46,4 +74,75 @@
             </dependency>
         </dependencies>
     </dependencyManagement>
+
+    <build>
+        <plugins>
+            <!-- 发布 Maven Central 要求附带源码包 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+                <version>3.2.1</version>
+                <executions>
+                    <execution>
+                        <id>attach-sources</id>
+                        <goals>
+                            <goal>jar-no-fork</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- 发布 Maven Central 要求附带javadoc包，JDK8下关闭doclint避免注释格式导致构建失败 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>3.2.0</version>
+                <configuration>
+                    <doclint>none</doclint>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>attach-javadocs</id>
+                        <goals>
+                            <goal>jar</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- 发布 Maven Central 要求 GPG 签名，verify阶段对构建产物签名（本机需安装gpg并配置好密钥） -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-gpg-plugin</artifactId>
+                <version>3.1.0</version>
+                <configuration>
+                    <gpgExecutable>${gpg.executable}</gpgExecutable>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>sign-artifacts</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>sign</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        <!--
+                发布到 Central Portal 官方插件：
+                旧 OSSRH staging 地址（oss.sonatype.org）已停用（返回 402 Payment Required），
+                mvn deploy 会生成发布包上传到 Central Portal，发布记录在 https://central.sonatype.com 门户查看，
+                需在 settings.xml 中配置与 publishingServerId 同 id 的 Sonatype token
+            -->
+            <plugin>
+                <groupId>org.sonatype.central</groupId>
+                <artifactId>central-publishing-maven-plugin</artifactId>
+                <version>0.12.0</version>
+                <extensions>true</extensions>
+                <configuration>
+                    <publishingServerId>${sonatype.server.id}</publishingServerId>
+                    <!-- false: 上传后在门户手动校验并发布；true: 校验通过自动发布 -->
+                    <autoPublish>false</autoPublish>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>

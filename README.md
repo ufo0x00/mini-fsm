@@ -220,6 +220,17 @@ mvn test
 - 若事件处理器是 Spring 代理对象：CGLIB 子类代理可继承 `@FSMEventListener`（注解带 `@Inherited`）；JDK 接口动态代理取不到注解，会退回全局注册（仅损失分桶优化，不影响正确性）；
 - 本组件 slf4j-api 使用 2.x，与 Spring Boot 2.0.7 自带的 logback 1.2.x 绑定不兼容（日志会走 NOP，无输出）；宿主如需日志，请换 logback 1.3+ 或其他 slf4j 2.x 绑定。
 
+### 发布到 Maven Central
+
+根 pom 已配置好 Central Portal 发布所需内容：MIT 协议/开发者/SCM 元数据、sources/javadoc 包、GPG 签名、`central-publishing-maven-plugin`（旧 OSSRH staging 地址已停用，会返回 402）。
+
+发布前确认：
+
+1. **settings.xml** 中配置了 Sonatype token 的 `<server>`，其 `id` 与根 pom 属性 `<sonatype.server.id>`（默认 `central`）一致；
+2. **本机已安装 gpg** 且有可用的签名密钥。若 `gpg` 不在 PATH，把根 pom 属性 `<gpg.executable>` 改成 gpg.exe 的完整路径（正斜杠，如 `C:/Program Files/GnuPG/bin/gpg.exe`）。签名时会要求输入私钥口令；签名公钥需发布到公钥服务器（如 keys.openpgp.org）并通过邮箱验证，否则 Central 校验签名失败；
+3. 执行 `mvn deploy`（IDEA 点 deploy 同效），插件会把发布包上传到 Central Portal；
+4. 到 https://central.sonatype.com 门户 → Deployments 找到本次发布，校验通过后点 **Publish**（根 pom 里 `<autoPublish>true</autoPublish>` 可改为自动发布）。
+
 ## License
 
 MIT（见 [LICENSE](LICENSE)）。
