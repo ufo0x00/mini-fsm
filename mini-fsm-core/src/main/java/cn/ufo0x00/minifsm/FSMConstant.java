@@ -28,4 +28,8 @@ public interface FSMConstant {
      * 事件名称：禁止跳转
      */
     String EVENT_NAME_REJECT_JUMP = "reject_jump";
+    /**
+     * 空字符串
+     */
+    String EMPTY = "";
 }
