@@ -37,19 +37,19 @@ public class FSM {
      */
     public <T> void jump(String fromStateId, String toStateId, T jumpData, FSMTransition<T> transition) {
         if (Objects.isNull(transition)) {
-            throw new FSMException("jump is null");
+            return;
         }
         // 可以跳转就跳
         if (canJump(fromStateId, toStateId)) {
             try {
-                // todo: 实现跳转前的事件发布
+                // todo: 实现跳转前的事件发布 before_jump
                 transition.jump(jumpData);
-                // todo: 实现跳转后的事件发布
+                // todo: 实现跳转后的事件发布: after_jump
             } catch (Exception e) {
                 throw new FSMException("FSM jump exception,msg is " + e.getMessage(), e);
             }
         } else {
-            // todo: 实现禁止跳转的事件
+            // todo: 实现禁止跳转的事件: reject_jump
         }
     }
 
