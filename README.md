@@ -28,7 +28,7 @@ mini-fsm
 <dependency>
     <groupId>cn.ufo0x00</groupId>
     <artifactId>mini-fsm-core</artifactId>
-    <version>0.1.0</version>
+    <version>0.1.1</version>
 </dependency>
 ```
 
@@ -38,7 +38,7 @@ Spring Boot 项目直接引 `mini-fsm-spring-boot` 即可（会传递引入 core
 <dependency>
     <groupId>cn.ufo0x00</groupId>
     <artifactId>mini-fsm-spring-boot</artifactId>
-    <version>0.1.0</version>
+    <version>0.1.1</version>
 </dependency>
 ```
 
