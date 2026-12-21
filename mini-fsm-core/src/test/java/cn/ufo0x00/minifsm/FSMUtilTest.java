@@ -26,6 +26,16 @@ public class FSMUtilTest {
     }
 
     @Test
+    public void equalsIgnoreCase() {
+        assertTrue(FSMUtil.equalsIgnoreCase("abc", "ABC"));
+        assertTrue(FSMUtil.equalsIgnoreCase(" abc ", "ABC"));
+        assertFalse(FSMUtil.equalsIgnoreCase(null, "abc"));
+        assertFalse(FSMUtil.equalsIgnoreCase("abc", null));
+        assertFalse(FSMUtil.equalsIgnoreCase("  ", "  "));
+        assertFalse(FSMUtil.equalsIgnoreCase("abc", "abd"));
+    }
+
+    @Test
     public void isBlank() {
         assertTrue(FSMUtil.isBlank(null));
         assertTrue(FSMUtil.isBlank(""));

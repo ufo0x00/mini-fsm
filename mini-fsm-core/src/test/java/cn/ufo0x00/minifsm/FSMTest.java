@@ -56,6 +56,8 @@ public class FSMTest {
         assertFalse(fsm.canJump("editing", "  "));
         assertFalse(fsm.canJump("editing", "unknown"));
         assertFalse(fsm.canJump("unknown", "reviewing"));
+        // state id比较忽略大小写与两端空白
+        assertTrue(fsm.canJump(" EditIng ", "REVIEWING"));
     }
 
     @Test

@@ -107,6 +107,22 @@ public class FSMXmlResolverTest {
     }
 
     @Test
+    public void stateTypeAndStateIdAreComparedIgnoreCase() {
+        String xml = wrapFsm("<fsm id=\"c\">"
+                + "<state id=\"s1\" type=\"START\"><jump to=\"S2\"/></state>"
+                + "<state id=\"s2\" type=\"End\"/>"
+                + "</fsm>");
+        FSM fsm = FSMXmlResolver.resolve(xml.getBytes(StandardCharsets.UTF_8)).get(0);
+        assertEquals(FSMConstant.STATE_TYPE_START, findState(fsm, "s1").getType().toLowerCase());
+        assertTrue(fsm.canJump("s1", "s2"));
+        assertEquals("s1", fsm.getEdges().get(0).getFromId());
+        assertEquals("s2", fsm.getEdges().get(0).getToId());
+        // 大小写不同但视为同一个state，属于重复定义
+        assertResolveError(wrapFsm("<fsm id=\"d\"><state id=\"s1\" type=\"start\"/>"
+                + "<state id=\"S1\"/></fsm>"), "duplicate state id");
+    }
+
+    @Test
     public void resolveNullInput() {
         try {
             FSMXmlResolver.resolve((InputStream) null);

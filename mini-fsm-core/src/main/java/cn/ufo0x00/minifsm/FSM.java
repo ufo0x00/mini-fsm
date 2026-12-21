@@ -86,7 +86,8 @@ public class FSM {
         }
         // 存在对应的边即允许跳转
         for (FSMEdge edge : edges) {
-            if (Objects.equals(edge.getFromId(), fromStateId) && Objects.equals(edge.getToId(), toStateId)) {
+            if (FSMUtil.equalsIgnoreCase(edge.getFromId(), fromStateId)
+                    && FSMUtil.equalsIgnoreCase(edge.getToId(), toStateId)) {
                 return true;
             }
         }
@@ -101,7 +102,7 @@ public class FSM {
      */
     private FSMState getState(String stateId) {
         for (FSMState state : states) {
-            if (Objects.equals(state.getId(), stateId)) {
+            if (FSMUtil.equalsIgnoreCase(state.getId(), stateId)) {
                 return state;
             }
         }
@@ -120,9 +121,11 @@ public class FSM {
     private <T> FSMEvent<T> buildEvent(String name, String fromStateId, String toStateId, T data) {
         FSMEvent<T> event = new FSMEvent<>(name, id, fromStateId, toStateId, data);
         FSMState fromState = getState(fromStateId);
-        event.setStartState(Objects.nonNull(fromState) && FSMConstant.STATE_TYPE_START.equals(fromState.getType()));
+        event.setStartState(Objects.nonNull(fromState)
+                && FSMUtil.equalsIgnoreCase(fromState.getType(), FSMConstant.STATE_TYPE_START));
         FSMState toState = getState(toStateId);
-        event.setEndState(Objects.nonNull(toState) && FSMConstant.STATE_TYPE_END.equals(toState.getType()));
+        event.setEndState(Objects.nonNull(toState)
+                && FSMUtil.equalsIgnoreCase(toState.getType(), FSMConstant.STATE_TYPE_END));
         return event;
     }
 

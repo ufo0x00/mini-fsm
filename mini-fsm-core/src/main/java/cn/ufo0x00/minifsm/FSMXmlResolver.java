@@ -172,7 +172,7 @@ public class FSMXmlResolver {
             Map<String, FSMState> stateMap = new LinkedHashMap<>();
             for (Element stateElement : stateElements) {
                 FSMState state = resolveState(fsmId, stateElement);
-                if (stateMap.containsKey(state.getId())) {
+                if (Objects.nonNull(findState(stateMap, state.getId()))) {
                     throw new FSMException("FSM xml resolve error, fsm [" + fsmId + "] has duplicate state id ["
                             + state.getId() + "]");
                 }
@@ -182,7 +182,7 @@ public class FSMXmlResolver {
             // 必须恰好一个start节点
             int startCount = 0;
             for (FSMState state : states) {
-                if (FSMConstant.STATE_TYPE_START.equals(state.getType())) {
+                if (FSMUtil.equalsIgnoreCase(state.getType(), FSMConstant.STATE_TYPE_START)) {
                     startCount++;
                 }
             }
@@ -195,26 +195,27 @@ public class FSMXmlResolver {
             Set<String> edgeKeys = new HashSet<>();
             for (Element stateElement : stateElements) {
                 String fromId = FSMUtil.trimToNull(stateElement.getAttribute(ATTR_ID));
-                FSMState fromState = stateMap.get(fromId);
+                FSMState fromState = findState(stateMap, fromId);
                 for (Element jumpElement : childElements(stateElement, TAG_JUMP)) {
                     String toId = FSMUtil.trimToNull(jumpElement.getAttribute(ATTR_TO));
                     if (Objects.isNull(toId)) {
                         throw new FSMException("FSM xml resolve error, fsm [" + fsmId + "] state [" + fromId
                                 + "] has <jump> with blank to");
                     }
-                    if (!stateMap.containsKey(toId)) {
+                    FSMState toState = findState(stateMap, toId);
+                    if (Objects.isNull(toState)) {
                         throw new FSMException("FSM xml resolve error, fsm [" + fsmId + "] state [" + fromId
                                 + "] jumps to unknown state [" + toId + "]");
                     }
-                    if (FSMConstant.STATE_TYPE_END.equals(fromState.getType())) {
+                    if (FSMUtil.equalsIgnoreCase(fromState.getType(), FSMConstant.STATE_TYPE_END)) {
                         throw new FSMException("FSM xml resolve error, fsm [" + fsmId + "] end state [" + fromId
                                 + "] can not jump to [" + toId + "]");
                     }
-                    if (!edgeKeys.add(fromId + "->" + toId)) {
+                    if (!edgeKeys.add(fromState.getId() + "->" + toState.getId())) {
                         throw new FSMException("FSM xml resolve error, fsm [" + fsmId + "] has duplicate jump ["
                                 + fromId + " -> " + toId + "]");
                     }
-                    edges.add(new FSMEdge(fromId, toId));
+                    edges.add(new FSMEdge(fromState.getId(), toState.getId()));
                 }
             }
             return new FSM(fsmId, states, edges);
@@ -230,13 +231,27 @@ public class FSMXmlResolver {
             if (Objects.isNull(type)) {
                 type = FSMConstant.STATE_TYPE_NORMAL;
             }
-            if (!FSMConstant.STATE_TYPE_START.equals(type)
-                    && !FSMConstant.STATE_TYPE_END.equals(type)
-                    && !FSMConstant.STATE_TYPE_NORMAL.equals(type)) {
+            if (!FSMUtil.equalsIgnoreCase(type, FSMConstant.STATE_TYPE_START)
+                    && !FSMUtil.equalsIgnoreCase(type, FSMConstant.STATE_TYPE_END)
+                    && !FSMUtil.equalsIgnoreCase(type, FSMConstant.STATE_TYPE_NORMAL)) {
                 throw new FSMException("FSM xml resolve error, fsm [" + fsmId + "] state [" + stateId
                         + "] has invalid type [" + type + "]");
             }
             return new FSMState(stateId, name, type);
+        }
+
+        /**
+         * 按ID查找状态，忽略大小写与两端空白
+         *
+         * @return 找不到返回null
+         */
+        private static FSMState findState(Map<String, FSMState> stateMap, String stateId) {
+            for (FSMState state : stateMap.values()) {
+                if (FSMUtil.equalsIgnoreCase(state.getId(), stateId)) {
+                    return state;
+                }
+            }
+            return null;
         }
 
         /**
