@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<fsm-list>
+    <fsm id="custom">
+        <state id="created" name="已创建" type="start">
+            <jump to="paid"/>
+        </state>
+        <state id="paid" name="已支付" type="end"/>
+    </fsm>
+</fsm-list>

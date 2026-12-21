@@ -1,0 +1,2 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+cn.ufo0x00.minifsm.springboot.MiniFsmAutoConfiguration

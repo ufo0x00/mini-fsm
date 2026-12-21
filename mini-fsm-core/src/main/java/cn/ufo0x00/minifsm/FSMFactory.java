@@ -19,13 +19,19 @@ public final class FSMFactory {
     private static final Map<String, FSM> FSM_FACTORY = new ConcurrentHashMap<>();
 
     /**
-     * 一次一次的实现
+     * 注册状态机，重复注册时覆盖
      *
-     * @param name
-     * @param fsm
+     * @param name 状态机ID
+     * @param fsm  状态机
      */
     public static void register(final String name, final FSM fsm) {
-        // todo: 实现注册
+        if (FSMUtil.isBlank(name)) {
+            throw new FSMException("FSM register error, name is blank");
+        }
+        if (fsm == null) {
+            throw new FSMException("FSM register error, fsm is null, name is " + name);
+        }
+        FSM_FACTORY.put(name.trim(), fsm);
     }
 
     /**
@@ -35,7 +41,10 @@ public final class FSMFactory {
      * @return
      */
     public static FSM get(final String id) {
-        return FSM_FACTORY.get(id);
+        if (FSMUtil.isBlank(id)) {
+            return null;
+        }
+        return FSM_FACTORY.get(id.trim());
     }
 
 }

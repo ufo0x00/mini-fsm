@@ -5,21 +5,34 @@ package cn.ufo0x00.minifsm;
  */
 public class FSMUtil implements FSMConstant {
     /**
-     * 空字符串处理
+     * 空白字符串转空字符串，其余去除两端空白
      *
      * @param str
      * @return
      */
     public static String trimToEmpty(String str) {
-        // todo: 实现该方法
+        return str == null ? EMPTY : str.trim();
     }
 
+    /**
+     * 空白字符串转null，其余去除两端空白
+     *
+     * @param str
+     * @return
+     */
     public static String trimToNull(String str) {
-        // todo: 实现该方法
+        String trimmed = trimToEmpty(str);
+        return trimmed.isEmpty() ? null : trimmed;
     }
 
+    /**
+     * 是否是空白字符串
+     *
+     * @param str
+     * @return
+     */
     public static boolean isBlank(String str) {
-        // todo: 实现该方法
+        return trimToNull(str) == null;
     }
 
 }

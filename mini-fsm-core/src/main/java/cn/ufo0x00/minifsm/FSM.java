@@ -1,17 +1,13 @@
 package cn.ufo0x00.minifsm;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.util.List;
 import java.util.Objects;
 
 /**
  * 有限状态机
+ * 无状态：不保存当前节点，调用方每次传入起始与目标节点，状态机只做校验、转移与事件发布
  */
 public class FSM {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(FSM.class);
     /**
      * 状态机的ID
      */
@@ -31,6 +27,18 @@ public class FSM {
         this.edges = edges;
     }
 
+    public String getId() {
+        return id;
+    }
+
+    public List<FSMState> getStates() {
+        return states;
+    }
+
+    public List<FSMEdge> getEdges() {
+        return edges;
+    }
+
     /**
      * 执行跳转
      *
@@ -42,20 +50,22 @@ public class FSM {
      */
     public <T> void jump(String fromStateId, String toStateId, T jumpData, FSMTransition<T> transition) {
         if (Objects.isNull(transition)) {
-            LOGGER.warn("transition is null,fsmId={},fromStateId={},toStateId=", id, fromStateId, toStateId);
             return;
         }
         // 可以跳转就跳
         if (canJump(fromStateId, toStateId)) {
             try {
-                // todo: 实现跳转前的事件发布 before_jump
+                // 跳转前的事件发布
+                FSMEventManager.publish(buildEvent(FSMConstant.EVENT_NAME_BEFORE_JUMP, fromStateId, toStateId, jumpData));
                 transition.jump(jumpData);
-                // todo: 实现跳转后的事件发布: after_jump
             } catch (Exception e) {
                 throw new FSMException("FSM jump exception,msg is " + e.getMessage(), e);
             }
+            // 跳转后的事件发布，只有转移成功才发布
+            FSMEventManager.publish(buildEvent(FSMConstant.EVENT_NAME_AFTER_JUMP, fromStateId, toStateId, jumpData));
         } else {
-            // todo: 实现禁止跳转的事件: reject_jump
+            // 禁止跳转的事件
+            FSMEventManager.publish(buildEvent(FSMConstant.EVENT_NAME_REJECT_JUMP, fromStateId, toStateId, jumpData));
         }
     }
 
@@ -67,8 +77,53 @@ public class FSM {
      * @return
      */
     public boolean canJump(String fromStateId, String toStateId) {
-        // todo: 这里需要实现
+        if (FSMUtil.isBlank(fromStateId) || FSMUtil.isBlank(toStateId)) {
+            return false;
+        }
+        // 起点和终点必须都是已定义的状态
+        if (getState(fromStateId) == null || getState(toStateId) == null) {
+            return false;
+        }
+        // 存在对应的边即允许跳转
+        for (FSMEdge edge : edges) {
+            if (edge.getFromId().equals(fromStateId) && edge.getToId().equals(toStateId)) {
+                return true;
+            }
+        }
         return false;
+    }
+
+    /**
+     * 根据ID查找状态
+     *
+     * @param stateId
+     * @return 找不到返回null
+     */
+    private FSMState getState(String stateId) {
+        for (FSMState state : states) {
+            if (Objects.equals(state.getId(), stateId)) {
+                return state;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 构建事件
+     *
+     * @param name        事件名称
+     * @param fromStateId 事件起点ID
+     * @param toStateId   事件终点ID
+     * @param data        事件数据
+     * @return
+     */
+    private <T> FSMEvent<T> buildEvent(String name, String fromStateId, String toStateId, T data) {
+        FSMEvent<T> event = new FSMEvent<>(name, id, fromStateId, toStateId, data);
+        FSMState fromState = getState(fromStateId);
+        event.setStartState(fromState != null && FSMConstant.STATE_TYPE_START.equals(fromState.getType()));
+        FSMState toState = getState(toStateId);
+        event.setEndState(toState != null && FSMConstant.STATE_TYPE_END.equals(toState.getType()));
+        return event;
     }
 
 }
