@@ -1,5 +1,8 @@
 package cn.ufo0x00.minifsm;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.List;
 import java.util.Objects;
 
@@ -7,6 +10,8 @@ import java.util.Objects;
  * 有限状态机
  */
 public class FSM {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(FSM.class);
     /**
      * 状态机的ID
      */
@@ -37,6 +42,7 @@ public class FSM {
      */
     public <T> void jump(String fromStateId, String toStateId, T jumpData, FSMTransition<T> transition) {
         if (Objects.isNull(transition)) {
+            LOGGER.warn("transition is null,fsmId={},fromStateId={},toStateId=", id, fromStateId, toStateId);
             return;
         }
         // 可以跳转就跳
