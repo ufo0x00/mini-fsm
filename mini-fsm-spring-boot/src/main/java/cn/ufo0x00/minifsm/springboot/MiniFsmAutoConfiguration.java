@@ -79,7 +79,7 @@ public class MiniFsmAutoConfiguration {
                     throw new FSMException("mini fsm load error, resolve location error, location is " + location
                             + ", msg is " + e.getMessage(), e);
                 }
-                if (resources.length == 0) {
+                if (FSMUtil.isEmpty(resources)) {
                     LOGGER.warn("mini fsm load, no resource found, location is {}", location);
                     continue;
                 }

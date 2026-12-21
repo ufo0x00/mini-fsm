@@ -60,6 +60,16 @@ public class FSMUtil implements FSMConstant {
     }
 
     /**
+     * 数组判空
+     *
+     * @param array
+     * @return
+     */
+    public static boolean isEmpty(Object[] array) {
+        return Objects.isNull(array) || array.length == 0;
+    }
+
+    /**
      * 比对是否相等
      *
      * @param left
