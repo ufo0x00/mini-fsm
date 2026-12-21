@@ -65,10 +65,11 @@ public class FSMTest {
         FSM fsm = buildFsm("fsm_test_jump_ok");
         List<FSMEvent> events = collectEvents("fsm_test_jump_ok");
         List<String> calls = new ArrayList<>();
-        fsm.jump("editing", "reviewing", "data-1", data -> calls.add("transition:" + data + ":" + events.size()));
+        fsm.jump("editing", "reviewing", "data-1",
+                (fromId, toId, data) -> calls.add("transition:" + fromId + "->" + toId + ":" + data + ":" + events.size()));
 
-        // 转移执行时before_jump已经发布
-        assertEquals(Collections.singletonList("transition:data-1:1"), calls);
+        // 转移执行时before_jump已经发布，且transition拿到from/to/data
+        assertEquals(Collections.singletonList("transition:editing->reviewing:data-1:1"), calls);
         assertEquals(2, events.size());
 
         FSMEvent before = events.get(0);
@@ -93,7 +94,7 @@ public class FSMTest {
     public void afterJumpEventCarriesEndStateFlag() {
         FSM fsm = buildFsm("fsm_test_jump_end");
         List<FSMEvent> events = collectEvents("fsm_test_jump_end");
-        fsm.jump("reviewing", "done", null, data -> {
+        fsm.jump("reviewing", "done", null, (fromId, toId, data) -> {
         });
         assertEquals(2, events.size());
         FSMEvent after = events.get(1);
@@ -107,7 +108,7 @@ public class FSMTest {
         FSM fsm = buildFsm("fsm_test_reject");
         List<FSMEvent> events = collectEvents("fsm_test_reject");
         AtomicBoolean executed = new AtomicBoolean(false);
-        fsm.jump("editing", "done", "data-2", data -> executed.set(true));
+        fsm.jump("editing", "done", "data-2", (fromId, toId, data) -> executed.set(true));
 
         assertFalse(executed.get());
         assertEquals(1, events.size());
@@ -126,7 +127,7 @@ public class FSMTest {
         FSM fsm = buildFsm("fsm_test_exception");
         List<FSMEvent> events = collectEvents("fsm_test_exception");
         try {
-            fsm.jump("editing", "reviewing", null, data -> {
+            fsm.jump("editing", "reviewing", null, (fromId, toId, data) -> {
                 throw new IllegalStateException("boom");
             });
             fail("expect FSMException");

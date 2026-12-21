@@ -103,9 +103,9 @@ FSM fsm = FSMFactory.get("review");
 String from = order.getStatus();          // 例如 "uploding"
 String to = "reviewing";
 
-fsm.jump(from, to, new ReviewCmd(order.getId()), cmd -> {
+fsm.jump(from, to, new ReviewCmd(order.getId()), (fromStateId, toStateId, cmd) -> {
     // 真正的转移动作：更新业务表、发 MQ、写审计……由业务方实现
-    orderMapper.updateStatus(cmd.getOrderId(), to);
+    orderMapper.updateStatus(cmd.getOrderId(), toStateId);
 });
 ```
 
@@ -121,7 +121,7 @@ if (fsm.canJump(from, to)) { ... }
 | --- | --- |
 | `transition` 为 `null` | 直接 return，什么都不做 |
 | `canJump(from, to)` 为 `false` | 只发布 `reject_jump` 事件，不执行 transition，不抛异常 |
-| 允许跳转 | 发布 `before_jump` → 执行 `transition.jump(data)` → 发布 `after_jump` |
+| 允许跳转 | 发布 `before_jump` → 执行 `transition.jump(fromStateId, toStateId, data)` → 发布 `after_jump` |
 | transition 执行抛异常 | 包装为 `FSMException` 抛出，`after_jump` 不会发布 |
 
 状态 ID 与类型比较均**忽略大小写和两端空白**（`FSMUtil.equalsIgnoreCase` 语义），例如 `canJump("UPLODING", "Reviewing")` 可以命中。

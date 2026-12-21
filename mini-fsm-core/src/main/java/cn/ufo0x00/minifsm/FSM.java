@@ -57,7 +57,7 @@ public class FSM {
             try {
                 // 跳转前的事件发布
                 FSMEventManager.publish(buildEvent(FSMConstant.EVENT_NAME_BEFORE_JUMP, fromStateId, toStateId, jumpData));
-                transition.jump(jumpData);
+                transition.jump(fromStateId, toStateId, jumpData);
             } catch (Exception e) {
                 throw new FSMException("FSM jump exception,msg is " + e.getMessage(), e);
             }

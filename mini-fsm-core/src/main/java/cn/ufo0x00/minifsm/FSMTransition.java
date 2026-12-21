@@ -8,7 +8,9 @@ public interface FSMTransition<T> {
     /**
      * 执行跳转
      *
-     * @param t
+     * @param fromStateId 当前节点ID
+     * @param toStateId   目标节点ID
+     * @param t           状态转移时的数据
      */
-    void jump(T t);
+    void jump(String fromStateId, String toStateId, T t);
 }
