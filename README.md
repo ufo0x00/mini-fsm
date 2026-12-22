@@ -1,28 +1,25 @@
 # mini-fsm
 
-一个**无状态**的最简有限状态机（JDK8）。
+一个无状态的有限状态机实现，JDK 8 编写，核心模块只依赖 slf4j-api。
 
-## 组件定位
+## 定位
 
-mini-fsm 只做三件事：**定义校验、状态转移回调、事件通知**。
+mini-fsm 面向简单的状态流转场景，例如审批流、订单状态、工单流转。它只负责三件事：校验一条状态转移是否允许、执行调用方提供的转移逻辑、发布转移过程中的事件。
 
-- **无状态**：框架不保存任何"当前节点"。当前状态由业务方自己持有（数据库字段、内存对象等），每次调用把 `fromStateId` / `toStateId` 传进来，框架只负责判定这条边是否允许、执行转移逻辑、发布事件。
-- **定义只读**：状态机定义（状态、边）从 XML 解析后即成为只读内存对象，运行期不再变化，线程安全。
-- **扩展点极简**：只有 `FSMTransition`（转移动作）和 `FSMEventHandler`（事件监听）两个接口。
+它不维护当前状态。当前状态由业务方自己持有（保存在数据库字段或业务对象中均可），每次调用时传入起始状态和目标状态。因此状态机定义在加载后是只读的，可以被多个业务实例共享，也不存在状态并发访问的问题。
 
-它刻意**不做**守卫条件、节点生命周期钩子、持久化、流程编排、并行网关这类能力——如果需求走到那一步，请直接使用 Spring Statemachine、Flowable 等成熟组件，而不是把 mini-fsm 硬扩成"小 BPM"。mini-fsm 适合审批流、订单状态、工单流转这类简单的线性/环回状态流转。
+以下能力不在 mini-fsm 的范围内：守卫条件、节点生命周期钩子、持久化、流程编排、并行网关。如果业务需要这些能力，应直接使用 Spring Statemachine、Flowable 等成熟组件，而不是在 mini-fsm 上继续扩展。
 
-## 模块结构
+mini-fsm 只提供两个扩展点：`FSMTransition` 执行实际的转移动作，`FSMEventHandler` 监听转移过程中发布的事件。
 
-```
-mini-fsm
-├── mini-fsm-core          # 核心：定义模型、跳转、事件、XML 解析（唯一依赖 slf4j-api）
-└── mini-fsm-spring-boot   # Spring Boot 自动装配：启动时加载 XML、注册事件处理器 Bean
-```
+## 模块
+
+- `mini-fsm-core`：状态机定义模型、跳转逻辑、事件发布和 XML 解析
+- `mini-fsm-spring-boot`：Spring Boot 自动装配，启动时加载 XML 中声明的状态机并注册容器中的事件处理器
 
 ## 快速开始
 
-### 1. 引入依赖
+### 引入依赖
 
 ```xml
 <dependency>
@@ -32,7 +29,7 @@ mini-fsm
 </dependency>
 ```
 
-Spring Boot 项目直接引 `mini-fsm-spring-boot` 即可（会传递引入 core）：
+Spring Boot 项目可以直接引入 `mini-fsm-spring-boot`，它会传递引入 core：
 
 ```xml
 <dependency>
@@ -42,13 +39,15 @@ Spring Boot 项目直接引 `mini-fsm-spring-boot` 即可（会传递引入 core
 </dependency>
 ```
 
-### 2. 定义状态机 XML
+### 定义状态机
+
+状态机通过 XML 定义：
 
 ```xml
 <?xml version="1.0" encoding="UTF-8" ?>
 <fsm-list>
     <fsm id="review">
-        <!-- type代表节点的类型，只有三类：start、end、normal，默认就是normal -->
+        <!-- type 表示节点类型，取值为 start、end、normal，省略时默认为 normal -->
         <state id="uploding" name="资料上传中" type="start">
             <jump to="reviewing"/>
             <jump to="canceled"/>
@@ -71,74 +70,74 @@ Spring Boot 项目直接引 `mini-fsm-spring-boot` 即可（会传递引入 core
 </fsm-list>
 ```
 
-标签说明：
+XML 由以下四种元素组成：
 
-| 标签 | 属性 | 说明 |
+| 元素 | 属性 | 说明 |
 | --- | --- | --- |
 | `fsm-list` | - | 根元素，可包含多个 `<fsm>` |
 | `fsm` | `id` | 状态机 ID，同一文件内唯一 |
-| `state` | `id`、`name`、`type` | 节点；`type` 只允许 `start`/`end`/`normal`，缺省 `normal` |
+| `state` | `id`、`name`、`type` | 状态节点；`type` 只允许 `start` / `end` / `normal`，缺省为 `normal` |
 | `jump` | `to` | `state` 的子元素，声明一条允许的有向边 |
 
-解析时会做完整校验（全部集中在 `FSMXmlResolver`），不合法直接抛 `FSMException`：
+解析在 `FSMXmlResolver` 中完成，并执行以下校验，任何一项不满足都会抛出 `FSMException`：
 
-- 根元素必须是 `<fsm-list>`，至少一个 `<fsm>`；
-- `fsm id`、`state id` 非空，且 `state id` 在同一个 fsm 内唯一（忽略大小写）；
-- 每个 fsm 必须**恰好一个** `start`；
-- `jump to` 非空、目标 state 必须存在、同一对起止不能重复声明；
-- `end` 状态不能有出边；
-- 不允许出现预期之外的标签；禁止 DOCTYPE（防 XXE）。
+- 根元素必须是 `<fsm-list>`，且至少包含一个 `<fsm>`
+- `fsm id` 和 `state id` 不能为空，同一个 fsm 内 `state id` 不能重复（忽略大小写）
+- 每个 fsm 必须恰好有一个 `start` 状态
+- `jump to` 不能为空，目标状态必须存在，同一对起止状态不能重复声明
+- `end` 状态不能有出边
+- 不允许出现上述之外的标签；同时禁用 DOCTYPE，防止 XXE
 
-### 3. 加载与使用
+### 加载和使用
 
 ```java
-// 解析 XML（InputStream / Path / byte[] 三种入参）
+// 解析 XML，入参支持 InputStream / Path / byte[]
 List<FSM> fsms = FSMXmlResolver.resolve(new FileInputStream("review.xml"));
 for (FSM fsm : fsms) {
     FSMFactory.register(fsm.getId(), fsm);
 }
 
-// 业务使用：当前状态由业务自己存（例如 order.status）
+// 业务代码中，当前状态由业务自己保存（例如 order.status）
 FSM fsm = FSMFactory.get("review");
 String from = order.getStatus();          // 例如 "uploding"
 String to = "reviewing";
 
 fsm.jump(from, to, new ReviewCmd(order.getId()), (fromStateId, toStateId, cmd) -> {
-    // 真正的转移动作：更新业务表、发 MQ、写审计……由业务方实现
+    // 实际的转移动作：更新业务表、发送 MQ、写审计等，由业务方实现
     orderMapper.updateStatus(cmd.getOrderId(), toStateId);
 });
 ```
 
-也可以先只做校验不入库：
+如果只需要判断能否转移，而不执行转移动作：
 
 ```java
 if (fsm.canJump(from, to)) { ... }
 ```
 
-`jump` 的语义（无状态、不抛业务异常）：
+`jump` 的行为如下：
 
-| 情况 | 行为 |
+| 情况 | 结果 |
 | --- | --- |
-| `transition` 为 `null` | 直接 return，什么都不做 |
-| `canJump(from, to)` 为 `false` | 只发布 `reject_jump` 事件，不执行 transition，不抛异常 |
-| 允许跳转 | 发布 `before_jump` → 执行 `transition.jump(fromStateId, toStateId, data)` → 发布 `after_jump` |
-| transition 执行抛异常 | 包装为 `FSMException` 抛出，`after_jump` 不会发布 |
+| `transition` 为 `null` | 直接返回，不执行任何操作 |
+| `canJump(from, to)` 为 `false` | 只发布 `reject_jump` 事件，不执行 transition，也不抛异常 |
+| 允许跳转 | 依次发布 `before_jump` 事件、执行 `transition.jump(fromStateId, toStateId, data)`、发布 `after_jump` 事件 |
+| transition 执行时抛异常 | 包装为 `FSMException` 抛出，`after_jump` 事件不会发布 |
 
-状态 ID 与类型比较均**忽略大小写和两端空白**（`FSMUtil.equalsIgnoreCase` 语义），例如 `canJump("UPLODING", "Reviewing")` 可以命中。
+状态 ID 和状态类型的比较都先去除首尾空白，再忽略大小写。例如 `canJump("UPLODING", "Reviewing")` 同样返回 `true`。
 
-### 4. 事件监听
+### 事件监听
 
-事件名常量定义在 `FSMConstant`：
+状态机在跳转过程中发布三类事件，名称常量定义在 `FSMConstant` 中：
 
 | 事件名 | 时机 |
 | --- | --- |
 | `before_jump` | 跳转前 |
 | `after_jump` | 转移成功之后 |
-| `reject_jump` | 跳转被拒绝（`canJump == false`） |
+| `reject_jump` | 跳转被拒绝（`canJump` 返回 `false`） |
 
-`FSMEvent` 字段：`name` 事件名、`fsmId` 状态机 ID、`fromStateId` / `toStateId`、`data` 转移数据、`isStartState`（起点是否为 start）、`isEndState`（终点是否为 end）。
+`FSMEvent` 包含字段：`name`、`fsmId`、`fromStateId`、`toStateId`、`data`，以及 `isStartState`（起点是否为 `start` 类型）和 `isEndState`（终点是否为 `end` 类型）。
 
-**全局监听**（接收所有事件）：
+事件处理器通过 `FSMEventManager.register` 注册。不区分事件的全局处理器接收所有事件：
 
 ```java
 FSMEventManager.register(event -> {
@@ -146,7 +145,7 @@ FSMEventManager.register(event -> {
 });
 ```
 
-**按事件名订阅**（推荐，避免无关回调）：
+如果只关心特定事件，可以在实现类上标注 `@FSMEventListener` 并列出事件名：
 
 ```java
 @FSMEventListener({FSMConstant.EVENT_NAME_BEFORE_JUMP, FSMConstant.EVENT_NAME_REJECT_JUMP})
@@ -160,27 +159,23 @@ public class JumpAuditHandler implements FSMEventHandler {
 FSMEventManager.register(new JumpAuditHandler());
 ```
 
-- 标注 `@FSMEventListener` 且值非空：注册时按事件名分桶，`publish` 时直接桶查，只回调订阅了该事件的处理器（性能上 O(订阅者) 而非 O(全部处理器)）；
-- 未标注 / 值空 / lambda：进入全局列表，接收全部事件；
-- `publish` 先执行命名桶、再执行全局列表；已在命名桶执行过的处理器会被跳过，不会重复执行；
-- 事件名匹配忽略大小写与两端空白；注解里写空白事件名会在注册时抛 `FSMException`；
-- 单个处理器抛异常只记日志（slf4j），不影响其他处理器也不影响主流程。
+注册时，标注了注解且值非空的处理器会按事件名分桶；未标注、值为空或使用 lambda 的处理器进入全局列表。发布时先回调命名桶中的处理器，再回调全局列表中的处理器，已经在前者执行过的处理器会被跳过，不会重复调用。事件名匹配忽略大小写和首尾空白，注解中出现空白事件名会在注册时抛出 `FSMException`。单个处理器抛出异常只记录日志，不影响其他处理器，也不影响主流程。
 
 ## Spring Boot 集成
 
-引入 `mini-fsm-spring-boot` 后自动装配生效（`spring.factories`），无需任何代码：
+引入 `mini-fsm-spring-boot` 后自动装配生效（通过 `META-INF/spring.factories` 注册），不需要额外编写配置类。启动过程依次完成两件事：
 
-1. 启动时按配置的资源位置解析 XML，逐个注册到 `FSMFactory`（key 为 `fsm id`）；
-2. 容器中所有 `FSMEventHandler` 类型的 Bean 自动注册到 `FSMEventManager`。
+1. 按配置的资源位置解析 XML，将每个状态机注册到 `FSMFactory`，注册 key 为 `fsm` 的 `id`
+2. 将容器中所有 `FSMEventHandler` 类型的 Bean 注册到 `FSMEventManager`
 
-配置（全部可选）：
+配置项只有一个，且为可选：
 
 ```properties
-# 状态机 XML 资源位置，支持 Spring 资源模式，默认为 classpath*:mini-fsm/*.xml
+# 状态机 XML 的资源位置，支持 Spring 资源模式，默认为 classpath*:mini-fsm/*.xml
 mini-fsm.locations=classpath*:mini-fsm/*.xml,file:/etc/mini-fsm/order.xml
 ```
 
-把 XML 放到 `src/main/resources/mini-fsm/` 下即可被默认路径扫到。事件处理器直接声明成 Bean：
+将 XML 放在 `src/main/resources/mini-fsm/` 下即可被默认路径扫描到。事件处理器声明为 Bean 即可自动注册：
 
 ```java
 @Component
@@ -191,11 +186,11 @@ public class AfterJumpNotifier implements FSMEventHandler {
 }
 ```
 
-使用方式与核心模块完全一致：`FSMFactory.get("review").jump(...)`。
+运行期用法与 core 模块一致，仍然通过 `FSMFactory.get("review").jump(...)` 调用。
 
-**版本管理**：Spring Boot 版本统一在根 pom 的 `dependencyManagement` 里通过导入 `spring-boot-dependencies` BOM 管理，模块内不写死任何 Spring 依赖版本；默认 `${spring-boot.version}=2.0.7.RELEASE`，可用 `-Dspring-boot.version=...` 覆盖或直接改属性。
+Spring Boot 版本由根 pom 的 `dependencyManagement` 导入 `spring-boot-dependencies` BOM 统一管理，各模块不单独指定版本。默认版本为 `2.0.7.RELEASE`，可以通过 `-Dspring-boot.version=...` 覆盖，或直接修改根 pom 中的属性。
 
-## 扩展与开发
+## 开发
 
 ### 构建与测试
 
@@ -203,23 +198,22 @@ public class AfterJumpNotifier implements FSMEventHandler {
 mvn test
 ```
 
-- JDK8 编译（`maven.compiler.source/target=1.8`），无第三方依赖（core 仅 slf4j-api）；
-- 测试：core 46 个（工具类、工厂、事件管理、跳转语义、XML 解析与校验）+ spring-boot 3 个（自动装配）。
+源码按 JDK 8 编译，core 模块只依赖 slf4j-api。core 的测试覆盖工具类、工厂、事件管理、跳转语义和 XML 解析校验；spring-boot 模块的测试覆盖自动装配。
 
 ### 代码约定
 
-- 空/null 判断统一用 `Objects.isNull` / `Objects.nonNull` 和 `FSMUtil.isEmpty`（Collection/Map/数组）/ `FSMUtil.isBlank`；
-- 字符串比较统一用 `FSMUtil.equalsIgnoreCase`（trim + 忽略大小写，任一为空返回 false）；
-- XML 相关的解析与**全部校验逻辑只写在 `FSMXmlResolver`** 内（内部类 `FSMListResolver` / `StrictErrorHandler`），不要在 `FSM` 等模型类里加校验；
-- 新增事件名：在 `FSMConstant` 加常量，`FSM.jump` 处发布；
-- 自定义定义来源（DB、注解、代码配置等）：自行构造 `new FSM(id, states, edges)` 后 `FSMFactory.register(fsm.getId(), fsm)` 即可，不需要经过 XML。
+- 空值判断使用 `Objects.isNull` / `Objects.nonNull`；字符串判空使用 `FSMUtil.isBlank`，集合、Map 和数组判空使用 `FSMUtil.isEmpty`
+- 字符串比较统一使用 `FSMUtil.equalsIgnoreCase`，该方法先去除首尾空白再忽略大小写比较，任一参数为空白时返回 `false`
+- XML 解析和所有校验逻辑都集中在 `FSMXmlResolver` 中，不分散到 `FSM` 等模型类
+- 新增事件类型时，在 `FSMConstant` 中添加事件名常量，并在 `FSM.jump` 中发布
+- 不使用 XML 定义时，可以直接构造 `new FSM(id, states, edges)`，再调用 `FSMFactory.register(fsm.getId(), fsm)` 注册
 
-### 已知事项
+## 已知事项
 
-- `FSMFactory`、`FSMEventManager` 是静态全局容器，单元测试里注册的数据会跨用例残留，测试请用独立 fsmId / 事件名隔离；
-- 若事件处理器是 Spring 代理对象：CGLIB 子类代理可继承 `@FSMEventListener`（注解带 `@Inherited`）；JDK 接口动态代理取不到注解，会退回全局注册（仅损失分桶优化，不影响正确性）；
-- 本组件 slf4j-api 使用 2.x，与 Spring Boot 2.0.7 自带的 logback 1.2.x 绑定不兼容（日志会走 NOP，无输出）；宿主如需日志，请换 logback 1.3+ 或其他 slf4j 2.x 绑定。
+- `FSMFactory` 和 `FSMEventManager` 使用静态全局容器，单元测试中注册的数据会在不同用例间残留。编写测试时应使用独立的 fsmId 或事件名进行隔离。
+- 事件处理器是 Spring 代理对象时：CGLIB 子类代理能继承 `@FSMEventListener`（该注解带有 `@Inherited`），JDK 接口动态代理无法获取注解，会按全局处理器注册。这只影响分桶优化，不影响正确性。
+- core 使用的 slf4j-api 为 2.x，与 Spring Boot 2.0.7 自带的 logback 1.2.x 绑定不兼容，日志输出会走 NOP，没有任何日志。宿主应用如需日志，应改用 logback 1.3+ 或其他 slf4j 2.x 绑定。
 
 ## License
 
-MIT（见 [LICENSE](LICENSE)）。
+MIT，见 [LICENSE](LICENSE)。
