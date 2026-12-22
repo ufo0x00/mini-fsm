@@ -1,9 +1,7 @@
 package cn.ufo0x00.minifsm.resolver;
 
 import cn.ufo0x00.minifsm.FSM;
-import cn.ufo0x00.minifsm.FSMConstant;
 import cn.ufo0x00.minifsm.FSMEdge;
-import cn.ufo0x00.minifsm.FSMException;
 import cn.ufo0x00.minifsm.FSMState;
 import cn.ufo0x00.minifsm.FSMUtil;
 import org.w3c.dom.Document;
@@ -24,9 +22,9 @@ import java.util.Objects;
  * 使用XML定义的状态机解析：
  * 只负责把XML解析成List<FSM>（根元素必须是fsm-list，不允许出现预期之外的标签，
  * 缺省的name为空串、type为normal，禁止DOCTYPE与外部实体以防XXE），
- * 校验由AbstractFSMResolver统一完成
+ * 校验由FSMBaseResolver统一完成
  */
-public class FSMXmlResolver extends AbstractFSMResolver {
+public class FSMXmlResolver extends FSMBaseResolver {
 
     private static final String TAG_FSM_LIST = "fsm-list";
     private static final String TAG_FSM = "fsm";
@@ -43,8 +41,7 @@ public class FSMXmlResolver extends AbstractFSMResolver {
 
     @Override
     protected List<FSM> parse(InputStream in) throws Exception {
-        Document document = newDocumentBuilder().parse(in);
-        return parse(document);
+        return parse(newDocumentBuilder().parse(in));
     }
 
     /**
@@ -88,10 +85,10 @@ public class FSMXmlResolver extends AbstractFSMResolver {
     /**
      * 把Document解析成List<FSM>，只做结构解析不做业务校验
      */
-    private static List<FSM> parse(Document document) {
+    private List<FSM> parse(Document document) {
         Element root = document.getDocumentElement();
         if (Objects.isNull(root) || !TAG_FSM_LIST.equals(root.getTagName())) {
-            throw new FSMException("FSM xml resolve error, root element must be <fsm-list>");
+            throw error("root element must be <fsm-list>");
         }
         List<FSM> fsms = new ArrayList<>();
         for (Element fsmElement : childElements(root, TAG_FSM)) {
@@ -100,25 +97,31 @@ public class FSMXmlResolver extends AbstractFSMResolver {
         return fsms;
     }
 
-    private static FSM parseFsm(Element fsmElement) {
+    private FSM parseFsm(Element fsmElement) {
         List<FSMState> states = new ArrayList<>();
         List<FSMEdge> edges = new ArrayList<>();
         for (Element stateElement : childElements(fsmElement, TAG_STATE)) {
-            String stateId = FSMUtil.trimToNull(stateElement.getAttribute(ATTR_ID));
-            String type = FSMUtil.trimToNull(stateElement.getAttribute(ATTR_TYPE));
-            states.add(new FSMState(stateId, FSMUtil.trimToEmpty(stateElement.getAttribute(ATTR_NAME)),
-                    Objects.isNull(type) ? FSMConstant.STATE_TYPE_NORMAL : type));
+            FSMState state = new FSMState(attr(stateElement, ATTR_ID), FSMUtil.trimToEmpty(attr(stateElement, ATTR_NAME)),
+                    typeOrDefault(attr(stateElement, ATTR_TYPE)));
+            states.add(state);
             for (Element jumpElement : childElements(stateElement, TAG_JUMP)) {
-                edges.add(new FSMEdge(stateId, FSMUtil.trimToNull(jumpElement.getAttribute(ATTR_TO))));
+                edges.add(new FSMEdge(state.getId(), attr(jumpElement, ATTR_TO)));
             }
         }
-        return new FSM(FSMUtil.trimToNull(fsmElement.getAttribute(ATTR_ID)), states, edges);
+        return new FSM(attr(fsmElement, ATTR_ID), states, edges);
+    }
+
+    /**
+     * 读取属性并去两端空白，空白返回null
+     */
+    private static String attr(Element element, String name) {
+        return FSMUtil.trimToNull(element.getAttribute(name));
     }
 
     /**
      * 获取指定标签名的子元素，出现预期之外的标签直接报错
      */
-    private static List<Element> childElements(Element parent, String expectedTag) {
+    private List<Element> childElements(Element parent, String expectedTag) {
         List<Element> result = new ArrayList<>();
         NodeList nodes = parent.getChildNodes();
         for (int i = 0; i < nodes.getLength(); i++) {
@@ -128,8 +131,8 @@ public class FSMXmlResolver extends AbstractFSMResolver {
             }
             Element element = (Element) node;
             if (!expectedTag.equals(element.getTagName())) {
-                throw new FSMException("FSM xml resolve error, unexpected element <" + element.getTagName()
-                        + "> under <" + parent.getTagName() + ">, expected <" + expectedTag + ">");
+                throw error("unexpected element <" + element.getTagName() + "> under <" + parent.getTagName()
+                        + ">, expected <" + expectedTag + ">");
             }
             result.add(element);
         }

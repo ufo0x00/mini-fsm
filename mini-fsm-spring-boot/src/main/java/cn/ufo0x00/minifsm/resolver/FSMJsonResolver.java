@@ -1,7 +1,6 @@
 package cn.ufo0x00.minifsm.resolver;
 
 import cn.ufo0x00.minifsm.FSM;
-import cn.ufo0x00.minifsm.FSMConstant;
 import cn.ufo0x00.minifsm.FSMEdge;
 import cn.ufo0x00.minifsm.FSMState;
 import cn.ufo0x00.minifsm.FSMUtil;
@@ -21,9 +20,9 @@ import java.util.Objects;
  * 使用JSON定义的状态机解析：
  * 只负责把JSON解析成List<FSM>（Gson直接反序列化，
  * 缺省的name为空串、type为normal、edges为空列表），
- * 校验由AbstractFSMResolver统一完成
+ * 校验由FSMBaseResolver统一完成
  */
-public class FSMJsonResolver extends AbstractFSMResolver {
+public class FSMJsonResolver extends FSMBaseResolver {
 
     private static final Gson GSON = new Gson();
 
@@ -36,38 +35,35 @@ public class FSMJsonResolver extends AbstractFSMResolver {
 
     @Override
     protected List<FSM> parse(InputStream in) {
-        return normalize(GSON.fromJson(new InputStreamReader(in, StandardCharsets.UTF_8), FSM_LIST_TYPE));
+        List<FSM> fsms = GSON.fromJson(new InputStreamReader(in, StandardCharsets.UTF_8), FSM_LIST_TYPE);
+        return Objects.isNull(fsms) ? Collections.<FSM>emptyList() : normalize(fsms);
     }
 
     /**
      * 补齐缺省值：name缺省为空串，type缺省为normal，edges缺省为空列表，字符串统一去两端空白
      */
     private static List<FSM> normalize(List<FSM> fsms) {
-        if (Objects.isNull(fsms)) {
-            return Collections.emptyList();
-        }
         List<FSM> result = new ArrayList<>(fsms.size());
         for (FSM fsm : fsms) {
-            if (Objects.isNull(fsm)) {
-                result.add(null);
-                continue;
-            }
-            List<FSMState> states = new ArrayList<>();
-            if (Objects.nonNull(fsm.getStates())) {
-                for (FSMState state : fsm.getStates()) {
-                    if (Objects.isNull(state)) {
-                        states.add(null);
-                        continue;
-                    }
-                    String type = FSMUtil.trimToNull(state.getType());
-                    states.add(new FSMState(FSMUtil.trimToNull(state.getId()), FSMUtil.trimToEmpty(state.getName()),
-                            Objects.isNull(type) ? FSMConstant.STATE_TYPE_NORMAL : type));
-                }
-            }
-            List<FSMEdge> edges = Objects.isNull(fsm.getEdges()) ? Collections.<FSMEdge>emptyList() : fsm.getEdges();
-            result.add(new FSM(FSMUtil.trimToNull(fsm.getId()), states, edges));
+            result.add(Objects.isNull(fsm) ? null : normalizeFsm(fsm));
         }
         return result;
+    }
+
+    private static FSM normalizeFsm(FSM fsm) {
+        List<FSMState> states = new ArrayList<>();
+        if (Objects.nonNull(fsm.getStates())) {
+            for (FSMState state : fsm.getStates()) {
+                states.add(Objects.isNull(state) ? null : normalizeState(state));
+            }
+        }
+        List<FSMEdge> edges = Objects.nonNull(fsm.getEdges()) ? fsm.getEdges() : Collections.<FSMEdge>emptyList();
+        return new FSM(FSMUtil.trimToNull(fsm.getId()), states, edges);
+    }
+
+    private static FSMState normalizeState(FSMState state) {
+        return new FSMState(FSMUtil.trimToNull(state.getId()), FSMUtil.trimToEmpty(state.getName()),
+                typeOrDefault(FSMUtil.trimToNull(state.getType())));
     }
 
 }
