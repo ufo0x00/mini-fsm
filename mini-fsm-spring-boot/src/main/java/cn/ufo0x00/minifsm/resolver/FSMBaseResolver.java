@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -77,6 +78,13 @@ public abstract class FSMBaseResolver {
             throw error("bytes is null");
         }
         return resolve(new ByteArrayInputStream(bytes));
+    }
+
+    public List<FSM> resolve(String content) {
+        if (Objects.isNull(content)) {
+            throw error("content is null");
+        }
+        return resolve(content.getBytes(StandardCharsets.UTF_8));
     }
 
     /**

@@ -72,6 +72,11 @@ public class FSMJsonResolverTest {
         assertEquals(1, byBytes.size());
         assertEquals("simple", byBytes.get(0).getId());
 
+        List<FSM> byString = FSMResolver.resolveJson(json);
+        assertEquals(1, byString.size());
+        assertEquals("simple", byString.get(0).getId());
+        assertEquals(1, byString.get(0).getEdges().size());
+
         Path path = Files.createTempFile("mini-fsm-test", ".json");
         try {
             Files.write(path, json.getBytes(StandardCharsets.UTF_8));
@@ -138,6 +143,12 @@ public class FSMJsonResolverTest {
             fail("expect FSMException");
         } catch (FSMException e) {
             assertTrue(e.getMessage().contains("path is null"));
+        }
+        try {
+            FSMResolver.resolveJson((String) null);
+            fail("expect FSMException");
+        } catch (FSMException e) {
+            assertTrue(e.getMessage().contains("content is null"));
         }
     }
 

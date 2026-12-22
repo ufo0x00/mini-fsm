@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 状态机解析门户：XML与JSON两种定义的统一入口，
- * 入参支持InputStream / Path / byte[]
+ * 入参支持String / InputStream / Path / byte[]
  */
 public final class FSMResolver {
 
@@ -38,6 +38,10 @@ public final class FSMResolver {
         return XML_RESOLVER.resolve(bytes);
     }
 
+    public static List<FSM> resolveXml(String xml) {
+        return XML_RESOLVER.resolve(xml);
+    }
+
     /**
      * 解析JSON定义
      *
@@ -54,6 +58,10 @@ public final class FSMResolver {
 
     public static List<FSM> resolveJson(byte[] bytes) {
         return JSON_RESOLVER.resolve(bytes);
+    }
+
+    public static List<FSM> resolveJson(String json) {
+        return JSON_RESOLVER.resolve(json);
     }
 
 }

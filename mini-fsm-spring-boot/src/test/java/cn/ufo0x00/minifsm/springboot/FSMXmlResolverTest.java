@@ -77,6 +77,11 @@ public class FSMXmlResolverTest {
         assertEquals(1, byBytes.size());
         assertEquals("simple", byBytes.get(0).getId());
 
+        List<FSM> byString = FSMResolver.resolveXml(xml);
+        assertEquals(1, byString.size());
+        assertEquals("simple", byString.get(0).getId());
+        assertEquals(1, byString.get(0).getEdges().size());
+
         Path path = Files.createTempFile("mini-fsm-test", ".xml");
         try {
             Files.write(path, xml.getBytes(StandardCharsets.UTF_8));
@@ -146,6 +151,12 @@ public class FSMXmlResolverTest {
             fail("expect FSMException");
         } catch (FSMException e) {
             assertTrue(e.getMessage().contains("path is null"));
+        }
+        try {
+            FSMResolver.resolveXml((String) null);
+            fail("expect FSMException");
+        } catch (FSMException e) {
+            assertTrue(e.getMessage().contains("content is null"));
         }
     }
 
