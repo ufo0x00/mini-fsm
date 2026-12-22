@@ -25,7 +25,7 @@ mini-fsm 只提供两个扩展点：`FSMTransition` 执行实际的转移动作�
 <dependency>
     <groupId>cn.ufo0x00</groupId>
     <artifactId>mini-fsm-core</artifactId>
-    <version>0.1.1</version>
+    <version>0.1.2</version>
 </dependency>
 ```
 
@@ -35,7 +35,7 @@ Spring Boot 项目可以直接引入 `mini-fsm-spring-boot`，它会传递引入
 <dependency>
     <groupId>cn.ufo0x00</groupId>
     <artifactId>mini-fsm-spring-boot</artifactId>
-    <version>0.1.1</version>
+    <version>0.1.2</version>
 </dependency>
 ```
 
