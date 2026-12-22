@@ -14,8 +14,8 @@ mini-fsm 只提供两个扩展点：`FSMTransition` 执行实际的转移动作�
 
 ## 模块
 
-- `mini-fsm-core`：状态机定义模型、跳转逻辑、事件发布和 XML 解析
-- `mini-fsm-spring-boot`：Spring Boot 自动装配，启动时加载 XML 中声明的状态机并注册容器中的事件处理器
+- `mini-fsm-core`：状态机定义模型、跳转逻辑、事件发布，只依赖 slf4j-api
+- `mini-fsm-spring-boot`：状态机定义的 XML/JSON 解析（门户类 `FSMResolver`），以及 Spring Boot 自动装配：启动时加载定义并注册容器中的事件处理器
 
 ## 快速开始
 
@@ -29,7 +29,7 @@ mini-fsm 只提供两个扩展点：`FSMTransition` 执行实际的转移动作�
 </dependency>
 ```
 
-Spring Boot 项目可以直接引入 `mini-fsm-spring-boot`，它会传递引入 core：
+XML 和 JSON 定义的解析器（`FSMResolver`）位于 `mini-fsm-spring-boot` 模块中，本身不依赖 Spring Boot，也可以脱离自动装配单独使用。Spring Boot 项目直接引入 `mini-fsm-spring-boot`，它会传递引入 core：
 
 ```xml
 <dependency>
@@ -41,7 +41,9 @@ Spring Boot 项目可以直接引入 `mini-fsm-spring-boot`，它会传递引入
 
 ### 定义状态机
 
-状态机通过 XML 定义：
+状态机支持 XML 和 JSON 两种定义，二选一即可。
+
+#### XML 定义
 
 ```xml
 <?xml version="1.0" encoding="UTF-8" ?>
@@ -79,20 +81,61 @@ XML 由以下四种元素组成：
 | `state` | `id`、`name`、`type` | 状态节点；`type` 只允许 `start` / `end` / `normal`，缺省为 `normal` |
 | `jump` | `to` | `state` 的子元素，声明一条允许的有向边 |
 
-解析在 `FSMXmlResolver` 中完成，并执行以下校验，任何一项不满足都会抛出 `FSMException`：
+#### JSON 定义
 
-- 根元素必须是 `<fsm-list>`，且至少包含一个 `<fsm>`
+```json
+[
+  {
+    "id": "review",
+    "states": [
+      { "id": "uploding", "name": "资料上传中", "type": "start" },
+      { "id": "reviewing", "name": "审查中", "type": "normal" },
+      { "id": "rejected", "name": "审查不通过", "type": "normal" },
+      { "id": "finished", "name": "审查通过", "type": "end" },
+      { "id": "canceled", "name": "审查取消", "type": "end" }
+    ],
+    "edges": [
+      { "fromId": "uploding", "toId": "reviewing" },
+      { "fromId": "uploding", "toId": "canceled" },
+      { "fromId": "reviewing", "toId": "rejected" },
+      { "fromId": "reviewing", "toId": "finished" },
+      { "fromId": "reviewing", "toId": "canceled" },
+      { "fromId": "rejected", "toId": "canceled" },
+      { "fromId": "rejected", "toId": "uploding" }
+    ]
+  }
+]
+```
+
+JSON 由以下字段组成（与 XML 定义等价）：
+
+| 字段 | 说明 |
+| --- | --- |
+| 根节点 | 数组，可包含多个 fsm 对象 |
+| `id` | 状态机 ID，同一文件内唯一 |
+| `states` | 状态数组；元素字段：`id`、`name`（缺省为空串）、`type`（只允许 `start` / `end` / `normal`，缺省为 `normal`） |
+| `edges` | 边数组，可省略（表示没有边）；元素字段：`fromId`、`toId` |
+
+#### 解析与校验
+
+解析入口是 `cn.ufo0x00.minifsm.resolver` 包中的 `FSMResolver`。XML 与 JSON 只在“解析成 `List<FSM>`”这一步不同（XML 用 DOM 解析，JSON 用 Gson 直接反序列化并把缺省的 `name`/`type`/`edges` 补齐），之后的校验完全共用，任何一项不满足都会抛出 `FSMException`：
+
+- 至少包含一个 fsm
 - `fsm id` 和 `state id` 不能为空，同一个 fsm 内 `state id` 不能重复（忽略大小写）
+- `type` 只允许 `start` / `end` / `normal`
 - 每个 fsm 必须恰好有一个 `start` 状态
-- `jump to` 不能为空，目标状态必须存在，同一对起止状态不能重复声明
+- 边的起点和终点都必须存在，同一对起止状态不能重复声明（忽略大小写）
 - `end` 状态不能有出边
-- 不允许出现上述之外的标签；同时禁用 DOCTYPE，防止 XXE
+
+XML 解析的额外规则：根元素必须是 `<fsm-list>`，不允许出现上述之外的标签，并禁用 DOCTYPE（防止 XXE）。
 
 ### 加载和使用
 
 ```java
-// 解析 XML，入参支持 InputStream / Path / byte[]
-List<FSM> fsms = FSMXmlResolver.resolve(new FileInputStream("review.xml"));
+// 解析 XML；JSON 用 FSMResolver.resolveJson，用法一致
+// 入参支持 String / InputStream / Path / byte[] 四种
+List<FSM> fsms = FSMResolver.resolveXml(new FileInputStream("review.xml"));
+List<FSM> jsonFsms = FSMResolver.resolveJson("[{\"id\":\"review\", ...}]");
 for (FSM fsm : fsms) {
     FSMFactory.register(fsm.getId(), fsm);
 }
@@ -165,17 +208,18 @@ FSMEventManager.register(new JumpAuditHandler());
 
 引入 `mini-fsm-spring-boot` 后自动装配生效（通过 `META-INF/spring.factories` 注册），不需要额外编写配置类。启动过程依次完成两件事：
 
-1. 按配置的资源位置解析 XML，将每个状态机注册到 `FSMFactory`，注册 key 为 `fsm` 的 `id`
+1. 按配置的资源位置解析 XML/JSON 定义，将每个状态机注册到 `FSMFactory`，注册 key 为 `fsm` 的 `id`；按文件扩展名选择解析方式，`.xml` 走 `FSMResolver.resolveXml`，`.json` 走 `FSMResolver.resolveJson`
 2. 将容器中所有 `FSMEventHandler` 类型的 Bean 注册到 `FSMEventManager`
 
 配置项只有一个，且为可选：
 
 ```properties
-# 状态机 XML 的资源位置，支持 Spring 资源模式，默认为 classpath*:mini-fsm/*.xml
-mini-fsm.locations=classpath*:mini-fsm/*.xml,file:/etc/mini-fsm/order.xml
+# 状态机定义资源位置（支持 xml 与 json），支持 Spring 资源模式，
+# 默认为 classpath*:mini-fsm/*.xml,classpath*:mini-fsm/*.json
+mini-fsm.locations=classpath*:mini-fsm/*.xml,classpath*:mini-fsm/*.json,file:/etc/mini-fsm/order.xml
 ```
 
-将 XML 放在 `src/main/resources/mini-fsm/` 下即可被默认路径扫描到。事件处理器声明为 Bean 即可自动注册：
+将 XML 或 JSON 定义放在 `src/main/resources/mini-fsm/` 下即可被默认路径扫描到（模块自带的 `demo.xml` 和 `demo.json` 即按此方式加载）。事件处理器声明为 Bean 即可自动注册：
 
 ```java
 @Component
@@ -198,15 +242,15 @@ Spring Boot 版本由根 pom 的 `dependencyManagement` 导入 `spring-boot-depe
 mvn test
 ```
 
-源码按 JDK 8 编译，core 模块只依赖 slf4j-api。core 的测试覆盖工具类、工厂、事件管理、跳转语义和 XML 解析校验；spring-boot 模块的测试覆盖自动装配。
+源码按 JDK 8 编译，core 模块只依赖 slf4j-api，spring-boot 模块额外依赖 gson（版本由 Spring Boot BOM 统一管理）。core 的测试覆盖工具类、工厂、事件管理、跳转语义；spring-boot 模块的测试覆盖自动装配和 XML/JSON 解析校验。
 
 ### 代码约定
 
 - 空值判断使用 `Objects.isNull` / `Objects.nonNull`；字符串判空使用 `FSMUtil.isBlank`，集合、Map 和数组判空使用 `FSMUtil.isEmpty`
 - 字符串比较统一使用 `FSMUtil.equalsIgnoreCase`，该方法先去除首尾空白再忽略大小写比较，任一参数为空白时返回 `false`
-- XML 解析和所有校验逻辑都集中在 `FSMXmlResolver` 中，不分散到 `FSM` 等模型类
+- 解析器结构：`FSMResolver` 是唯一对外门户（`resolveXml` / `resolveJson`）；父类 `FSMBaseResolver` 负责入参判空、异常包装和全部校验逻辑（XML 与 JSON 共用）；`FSMXmlResolver` / `FSMJsonResolver` 继承父类，只实现 `parse`（解析成 `List<FSM>` 并补齐缺省值）。校验逻辑不分散到 `FSM` 等模型类
 - 新增事件类型时，在 `FSMConstant` 中添加事件名常量，并在 `FSM.jump` 中发布
-- 不使用 XML 定义时，可以直接构造 `new FSM(id, states, edges)`，再调用 `FSMFactory.register(fsm.getId(), fsm)` 注册
+- 不使用 XML/JSON 定义时，可以直接构造 `new FSM(id, states, edges)`，再调用 `FSMFactory.register(fsm.getId(), fsm)` 注册
 
 ## 已知事项
 
