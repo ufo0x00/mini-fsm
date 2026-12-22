@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="74fa5a70-6d5e-4822-9b02-27bb329e14de" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/mini-fsm-core/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/mini-fsm-core/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mini-fsm-core/src/main/java/cn/ufo0x00/minifsm/FSMConstant.java" beforeDir="false" afterPath="$PROJECT_DIR$/mini-fsm-core/src/main/java/cn/ufo0x00/minifsm/FSMConstant.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mini-fsm-core/src/main/java/cn/ufo0x00/minifsm/FSMEvent.java" beforeDir="false" afterPath="$PROJECT_DIR$/mini-fsm-core/src/main/java/cn/ufo0x00/minifsm/FSMEvent.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mini-fsm-core/src/main/java/cn/ufo0x00/minifsm/FSMEventHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/mini-fsm-core/src/main/java/cn/ufo0x00/minifsm/FSMEventHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mini-fsm-core/src/main/java/cn/ufo0x00/minifsm/FSMEventListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/mini-fsm-core/src/main/java/cn/ufo0x00/minifsm/FSMEventListener.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mini-fsm-core/src/main/java/cn/ufo0x00/minifsm/FSMEventManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/mini-fsm-core/src/main/java/cn/ufo0x00/minifsm/FSMEventManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mini-fsm-core/src/main/java/cn/ufo0x00/minifsm/FSMException.java" beforeDir="false" afterPath="$PROJECT_DIR$/mini-fsm-core/src/main/java/cn/ufo0x00/minifsm/FSMException.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mini-fsm-core/src/main/java/cn/ufo0x00/minifsm/FSMFactory.java" beforeDir="false" afterPath="$PROJECT_DIR$/mini-fsm-core/src/main/java/cn/ufo0x00/minifsm/FSMFactory.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mini-fsm-core/src/main/java/cn/ufo0x00/minifsm/FSMState.java" beforeDir="false" afterPath="$PROJECT_DIR$/mini-fsm-core/src/main/java/cn/ufo0x00/minifsm/FSMState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mini-fsm-core/src/main/java/cn/ufo0x00/minifsm/FSMTransition.java" beforeDir="false" afterPath="$PROJECT_DIR$/mini-fsm-core/src/main/java/cn/ufo0x00/minifsm/FSMTransition.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mini-fsm-core/src/main/java/cn/ufo0x00/minifsm/FSMUtil.java" beforeDir="false" afterPath="$PROJECT_DIR$/mini-fsm-core/src/main/java/cn/ufo0x00/minifsm/FSMUtil.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mini-fsm-core/src/main/java/cn/ufo0x00/minifsm/FSMXmlResolver.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/mini-fsm-core/src/main/resources/demo.xml" beforeDir="false" afterPath="$PROJECT_DIR$/mini-fsm-core/src/main/resources/demo.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mini-fsm-core/src/test/java/cn/ufo0x00/minifsm/FSMEventManagerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/mini-fsm-core/src/test/java/cn/ufo0x00/minifsm/FSMEventManagerTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mini-fsm-core/src/test/java/cn/ufo0x00/minifsm/FSMFactoryTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/mini-fsm-core/src/test/java/cn/ufo0x00/minifsm/FSMFactoryTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mini-fsm-core/src/test/java/cn/ufo0x00/minifsm/FSMTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/mini-fsm-core/src/test/java/cn/ufo0x00/minifsm/FSMTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mini-fsm-core/src/test/java/cn/ufo0x00/minifsm/FSMUtilTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/mini-fsm-core/src/test/java/cn/ufo0x00/minifsm/FSMUtilTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mini-fsm-core/src/test/java/cn/ufo0x00/minifsm/FSMXmlResolverTest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/mini-fsm-spring-boot/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/mini-fsm-spring-boot/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mini-fsm-spring-boot/src/main/java/cn/ufo0x00/minifsm/springboot/MiniFsmAutoConfiguration.java" beforeDir="false" afterPath="$PROJECT_DIR$/mini-fsm-spring-boot/src/main/java/cn/ufo0x00/minifsm/springboot/MiniFsmAutoConfiguration.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mini-fsm-spring-boot/src/main/java/cn/ufo0x00/minifsm/springboot/MiniFsmProperties.java" beforeDir="false" afterPath="$PROJECT_DIR$/mini-fsm-spring-boot/src/main/java/cn/ufo0x00/minifsm/springboot/MiniFsmProperties.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mini-fsm-spring-boot/src/main/resources/META-INF/spring.factories" beforeDir="false" afterPath="$PROJECT_DIR$/mini-fsm-spring-boot/src/main/resources/META-INF/spring.factories" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mini-fsm-spring-boot/src/main/resources/mini-fsm/demo.xml" beforeDir="false" afterPath="$PROJECT_DIR$/mini-fsm-spring-boot/src/main/resources/mini-fsm/demo.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mini-fsm-spring-boot/src/test/java/cn/ufo0x00/minifsm/springboot/MiniFsmAutoConfigurationTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/mini-fsm-spring-boot/src/test/java/cn/ufo0x00/minifsm/springboot/MiniFsmAutoConfigurationTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mini-fsm-spring-boot/src/test/resources/custom/custom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/mini-fsm-spring-boot/src/test/resources/custom/custom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Enum" />
+        <option value="Exception" />
+        <option value="Interface" />
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="KubernetesApiPersistence">{}</component>
+  <component name="KubernetesApiProvider">{
+  &quot;isMigrated&quot;: true
+}</component>
+  <component name="MavenImportPreferences">
+    <option name="generalSettings">
+      <MavenGeneralSettings>
+        <option name="customMavenHome" value="F:\Basic\maven\apache-maven-3.6.3" />
+        <option name="mavenHomeTypeForPersistence" value="CUSTOM" />
+      </MavenGeneralSettings>
+    </option>
+  </component>
+  <component name="MavenRunner">
+    <option name="skipTests" value="true" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 6
+}</component>
+  <component name="ProjectId" id="3NmnaIDi7XOhorr3p5sBitSACzX" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "JUnit.FSMXmlResolverTest.resolveDemoXml.executor": "Debug",
+    "Maven. [org.apache.maven.plugins:maven-archetype-plugin:RELEASE:generate].executor": "Run",
+    "Maven.mini-fsm [clean].executor": "Run",
+    "Maven.mini-fsm [deploy].executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "main",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "F:/Codebase/github/mini-fsm/mini-fsm-core/src/main/resources",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "project.structure.last.edited": "Project",
+    "project.structure.proportion": "0.0",
+    "project.structure.side.proportion": "0.0",
+    "settings.editor.selected.configurable": "MavenSettings",
+    "vue.rearranger.settings.migration": "true"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="F:\Codebase\github\mini-fsm\mini-fsm-core\src\main\resources" />
+      <recent name="F:\Codebase\github\mini-fsm\mini-fsm-spring-boot\src\main\resources" />
+    </key>
+  </component>
+  <component name="RunManager">
+    <configuration name="FSMXmlResolverTest.resolveDemoXml" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="mini-fsm-core" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="cn.ufo0x00.minifsm.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="cn.ufo0x00.minifsm" />
+      <option name="MAIN_CLASS_NAME" value="cn.ufo0x00.minifsm.FSMXmlResolverTest" />
+      <option name="METHOD_NAME" value="resolveDemoXml" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <recent_temporary>
+      <list>
+        <item itemvalue="JUnit.FSMXmlResolverTest.resolveDemoXml" />
+      </list>
+    </recent_temporary>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-9823dce3aa75-125ca727e0f0-intellij.indexing.shared.core-IU-243.23654.189" />
+        <option value="bundled-js-predefined-d6986cc7102b-822845ee3bb5-JavaScript-IU-243.23654.189" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="74fa5a70-6d5e-4822-9b02-27bb329e14de" name="Changes" comment="" />
+      <created>1797861171187</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1797861171187</updated>
+      <workItem from="1797861172312" duration="698000" />
+      <workItem from="1797862094593" duration="10367000" />
+      <workItem from="1797896671941" duration="556000" />
+      <workItem from="1797951783202" duration="322000" />
+      <workItem from="1797952726723" duration="991000" />
+      <workItem from="1797954910415" duration="7000" />
+      <workItem from="1797955126215" duration="18000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+</project>

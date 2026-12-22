@@ -1,0 +1,23 @@
+[
+  {
+    "id": "custom-json",
+    "states": [
+      {
+        "id": "created",
+        "name": "已创建",
+        "type": "start"
+      },
+      {
+        "id": "paid",
+        "name": "已支付",
+        "type": "end"
+      }
+    ],
+    "edges": [
+      {
+        "fromId": "created",
+        "toId": "paid"
+      }
+    ]
+  }
+]

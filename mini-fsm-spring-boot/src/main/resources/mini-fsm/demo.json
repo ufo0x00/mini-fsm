@@ -1,0 +1,62 @@
+[
+  {
+    "id": "review",
+    "states": [
+      {
+        "id": "uploding",
+        "name": "资料上传中",
+        "type": "start"
+      },
+      {
+        "id": "reviewing",
+        "name": "审查中",
+        "type": "normal"
+      },
+      {
+        "id": "rejected",
+        "name": "审查不通过",
+        "type": "normal"
+      },
+      {
+        "id": "finished",
+        "name": "审查通过",
+        "type": "end"
+      },
+      {
+        "id": "canceled",
+        "name": "审查取消",
+        "type": "end"
+      }
+    ],
+    "edges": [
+      {
+        "fromId": "uploding",
+        "toId": "reviewing"
+      },
+      {
+        "fromId": "uploding",
+        "toId": "canceled"
+      },
+      {
+        "fromId": "reviewing",
+        "toId": "rejected"
+      },
+      {
+        "fromId": "reviewing",
+        "toId": "finished"
+      },
+      {
+        "fromId": "reviewing",
+        "toId": "canceled"
+      },
+      {
+        "fromId": "rejected",
+        "toId": "canceled"
+      },
+      {
+        "fromId": "rejected",
+        "toId": "uploding"
+      }
+    ]
+  }
+]

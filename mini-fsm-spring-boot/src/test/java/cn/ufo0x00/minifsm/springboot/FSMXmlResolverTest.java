@@ -1,5 +1,10 @@
-package cn.ufo0x00.minifsm;
+package cn.ufo0x00.minifsm.springboot;
 
+import cn.ufo0x00.minifsm.FSM;
+import cn.ufo0x00.minifsm.FSMConstant;
+import cn.ufo0x00.minifsm.FSMException;
+import cn.ufo0x00.minifsm.FSMState;
+import cn.ufo0x00.minifsm.resolver.FSMResolver;
 import org.junit.Test;
 
 import java.io.ByteArrayInputStream;
@@ -23,7 +28,7 @@ public class FSMXmlResolverTest {
 
     private static void assertResolveError(String xml, String expectedMsgPart) {
         try {
-            FSMXmlResolver.resolve(xml.getBytes(StandardCharsets.UTF_8));
+            FSMResolver.resolveXml(xml.getBytes(StandardCharsets.UTF_8));
             fail("expect FSMException, but resolve success");
         } catch (FSMException e) {
             assertTrue("message is: " + e.getMessage(), e.getMessage().contains(expectedMsgPart));
@@ -34,7 +39,7 @@ public class FSMXmlResolverTest {
     public void resolveDemoXml() {
         InputStream in = getClass().getResourceAsStream("/demo.xml");
         assertNotNull(in);
-        List<FSM> fsms = FSMXmlResolver.resolve(in);
+        List<FSM> fsms = FSMResolver.resolveXml(in);
         assertEquals(1, fsms.size());
         FSM fsm = fsms.get(0);
         assertEquals("review", fsm.getId());
@@ -68,14 +73,14 @@ public class FSMXmlResolverTest {
                 + "<state id=\"s2\" name=\"结束\" type=\"end\"/>"
                 + "</fsm>");
 
-        List<FSM> byBytes = FSMXmlResolver.resolve(xml.getBytes(StandardCharsets.UTF_8));
+        List<FSM> byBytes = FSMResolver.resolveXml(xml.getBytes(StandardCharsets.UTF_8));
         assertEquals(1, byBytes.size());
         assertEquals("simple", byBytes.get(0).getId());
 
         Path path = Files.createTempFile("mini-fsm-test", ".xml");
         try {
             Files.write(path, xml.getBytes(StandardCharsets.UTF_8));
-            List<FSM> byPath = FSMXmlResolver.resolve(path);
+            List<FSM> byPath = FSMResolver.resolveXml(path);
             assertEquals(1, byPath.size());
             assertEquals("simple", byPath.get(0).getId());
             assertEquals(1, byPath.get(0).getEdges().size());
@@ -89,7 +94,7 @@ public class FSMXmlResolverTest {
         String xml = wrapFsm("<fsm id=\"a\"><state id=\"s1\" type=\"start\"><jump to=\"s2\"/></state>"
                 + "<state id=\"s2\" type=\"end\"/></fsm>"
                 + "<fsm id=\"b\"><state id=\"s1\" type=\"start\"/></fsm>");
-        List<FSM> fsms = FSMXmlResolver.resolve(xml.getBytes(StandardCharsets.UTF_8));
+        List<FSM> fsms = FSMResolver.resolveXml(xml.getBytes(StandardCharsets.UTF_8));
         assertEquals(2, fsms.size());
         assertEquals("a", fsms.get(0).getId());
         assertEquals("b", fsms.get(1).getId());
@@ -101,7 +106,7 @@ public class FSMXmlResolverTest {
                 + "<state id=\"s1\" type=\"start\"/>"
                 + "<state id=\"s2\"/>"
                 + "</fsm>");
-        FSM fsm = FSMXmlResolver.resolve(xml.getBytes(StandardCharsets.UTF_8)).get(0);
+        FSM fsm = FSMResolver.resolveXml(xml.getBytes(StandardCharsets.UTF_8)).get(0);
         assertEquals(FSMConstant.STATE_TYPE_NORMAL, findState(fsm, "s2").getType());
         assertEquals("", findState(fsm, "s2").getName());
     }
@@ -112,11 +117,11 @@ public class FSMXmlResolverTest {
                 + "<state id=\"s1\" type=\"START\"><jump to=\"S2\"/></state>"
                 + "<state id=\"s2\" type=\"End\"/>"
                 + "</fsm>");
-        FSM fsm = FSMXmlResolver.resolve(xml.getBytes(StandardCharsets.UTF_8)).get(0);
+        FSM fsm = FSMResolver.resolveXml(xml.getBytes(StandardCharsets.UTF_8)).get(0);
         assertEquals(FSMConstant.STATE_TYPE_START, findState(fsm, "s1").getType().toLowerCase());
         assertTrue(fsm.canJump("s1", "s2"));
         assertEquals("s1", fsm.getEdges().get(0).getFromId());
-        assertEquals("s2", fsm.getEdges().get(0).getToId());
+        assertEquals("S2", fsm.getEdges().get(0).getToId());
         // 大小写不同但视为同一个state，属于重复定义
         assertResolveError(wrapFsm("<fsm id=\"d\"><state id=\"s1\" type=\"start\"/>"
                 + "<state id=\"S1\"/></fsm>"), "duplicate state id");
@@ -125,19 +130,19 @@ public class FSMXmlResolverTest {
     @Test
     public void resolveNullInput() {
         try {
-            FSMXmlResolver.resolve((InputStream) null);
+            FSMResolver.resolveXml((InputStream) null);
             fail("expect FSMException");
         } catch (FSMException e) {
             assertTrue(e.getMessage().contains("input stream is null"));
         }
         try {
-            FSMXmlResolver.resolve((byte[]) null);
+            FSMResolver.resolveXml((byte[]) null);
             fail("expect FSMException");
         } catch (FSMException e) {
             assertTrue(e.getMessage().contains("bytes is null"));
         }
         try {
-            FSMXmlResolver.resolve((Path) null);
+            FSMResolver.resolveXml((Path) null);
             fail("expect FSMException");
         } catch (FSMException e) {
             assertTrue(e.getMessage().contains("path is null"));
@@ -147,7 +152,7 @@ public class FSMXmlResolverTest {
     @Test
     public void resolveMalformedXml() {
         try {
-            FSMXmlResolver.resolve("<fsm-list><fsm id=\"x\">".getBytes(StandardCharsets.UTF_8));
+            FSMResolver.resolveXml("<fsm-list><fsm id=\"x\">".getBytes(StandardCharsets.UTF_8));
             fail("expect FSMException");
         } catch (FSMException e) {
             assertTrue(e.getMessage().contains("FSM xml resolve error"));
@@ -159,7 +164,7 @@ public class FSMXmlResolverTest {
         String xml = "<?xml version=\"1.0\"?><!DOCTYPE fsm-list [<!ENTITY xxe \"x\">]>"
                 + "<fsm-list><fsm id=\"x\"><state id=\"s1\" type=\"start\"/></fsm></fsm-list>";
         try {
-            FSMXmlResolver.resolve(xml.getBytes(StandardCharsets.UTF_8));
+            FSMResolver.resolveXml(xml.getBytes(StandardCharsets.UTF_8));
             fail("expect FSMException");
         } catch (FSMException e) {
             assertTrue(e.getMessage().contains("FSM xml resolve error"));
@@ -169,7 +174,7 @@ public class FSMXmlResolverTest {
     @Test
     public void resolveEmptyInputStream() {
         try {
-            FSMXmlResolver.resolve(new ByteArrayInputStream(new byte[0]));
+            FSMResolver.resolveXml(new ByteArrayInputStream(new byte[0]));
             fail("expect FSMException");
         } catch (FSMException e) {
             assertTrue(e.getMessage().contains("FSM xml resolve error"));
@@ -183,12 +188,12 @@ public class FSMXmlResolverTest {
 
     @Test
     public void noFsmElement() {
-        assertResolveError(wrapFsm(""), "no <fsm> element found");
+        assertResolveError(wrapFsm(""), "no fsm found");
     }
 
     @Test
     public void fsmIdBlank() {
-        assertResolveError(wrapFsm("<fsm><state id=\"s1\" type=\"start\"/></fsm>"), "<fsm> id is blank");
+        assertResolveError(wrapFsm("<fsm><state id=\"s1\" type=\"start\"/></fsm>"), "fsm id is blank");
     }
 
     @Test
@@ -199,7 +204,7 @@ public class FSMXmlResolverTest {
 
     @Test
     public void fsmWithoutState() {
-        assertResolveError(wrapFsm("<fsm id=\"x\"/>"), "has no <state> element");
+        assertResolveError(wrapFsm("<fsm id=\"x\"/>"), "has no state");
     }
 
     @Test
@@ -234,7 +239,7 @@ public class FSMXmlResolverTest {
     @Test
     public void jumpToBlank() {
         assertResolveError(wrapFsm("<fsm id=\"x\"><state id=\"s1\" type=\"start\"><jump/></state></fsm>"),
-                "has <jump> with blank to");
+                "has edge with blank toId");
     }
 
     @Test

@@ -3,7 +3,7 @@ package cn.ufo0x00.minifsm.springboot;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -13,9 +13,11 @@ import java.util.List;
 public class MiniFsmProperties {
 
     /**
-     * 状态机XML资源位置，支持Spring资源模式，默认扫描 classpath*:mini-fsm/*.xml
+     * 状态机定义资源位置，支持Spring资源模式，支持xml与json定义，
+     * 默认扫描 classpath*:mini-fsm/*.xml 与 classpath*:mini-fsm/*.json
      */
-    private List<String> locations = new ArrayList<>(Collections.singletonList("classpath*:mini-fsm/*.xml"));
+    private List<String> locations = new ArrayList<>(Arrays.asList(
+            "classpath*:mini-fsm/*.xml", "classpath*:mini-fsm/*.json"));
 
     public List<String> getLocations() {
         return locations;

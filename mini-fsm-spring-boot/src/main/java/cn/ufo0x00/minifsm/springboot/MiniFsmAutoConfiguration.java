@@ -5,8 +5,8 @@ import cn.ufo0x00.minifsm.FSMEventHandler;
 import cn.ufo0x00.minifsm.FSMEventManager;
 import cn.ufo0x00.minifsm.FSMException;
 import cn.ufo0x00.minifsm.FSMFactory;
-import cn.ufo0x00.minifsm.FSMXmlResolver;
 import cn.ufo0x00.minifsm.FSMUtil;
+import cn.ufo0x00.minifsm.resolver.FSMResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
@@ -24,11 +24,12 @@ import org.springframework.core.io.support.ResourcePatternResolver;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
  * mini-fsm 自动装配：
- * 启动时按配置的资源位置解析XML并注册到FSMFactory，
+ * 启动时按配置的资源位置解析XML/JSON定义并注册到FSMFactory，
  * 容器中所有FSMEventHandler类型的Bean自动注册到FSMEventManager
  */
 @Configuration
@@ -89,7 +90,7 @@ public class MiniFsmAutoConfiguration {
                         continue;
                     }
                     try (InputStream in = resource.getInputStream()) {
-                        List<FSM> fsms = FSMXmlResolver.resolve(in);
+                        List<FSM> fsms = resolve(resource, in);
                         for (FSM fsm : fsms) {
                             FSMFactory.register(fsm.getId(), fsm);
                             LOGGER.info("mini fsm registered, id is {}", fsm.getId());
@@ -100,6 +101,20 @@ public class MiniFsmAutoConfiguration {
                     }
                 }
             }
+        }
+
+        /**
+         * 按文件扩展名选择解析器：.xml走FSMResolver.resolveXml，.json走FSMResolver.resolveJson
+         */
+        private List<FSM> resolve(Resource resource, InputStream in) {
+            String filename = FSMUtil.trimToEmpty(resource.getFilename()).toLowerCase(Locale.ROOT);
+            if (filename.endsWith(".json")) {
+                return FSMResolver.resolveJson(in);
+            }
+            if (filename.endsWith(".xml")) {
+                return FSMResolver.resolveXml(in);
+            }
+            throw new FSMException("mini fsm load error, unsupported resource file type, resource is " + resource);
         }
 
         @SuppressWarnings("unchecked")

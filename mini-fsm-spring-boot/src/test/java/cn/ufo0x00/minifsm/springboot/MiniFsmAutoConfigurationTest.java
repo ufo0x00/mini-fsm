@@ -42,6 +42,33 @@ public class MiniFsmAutoConfigurationTest {
     }
 
     @Test
+    public void loadsJsonFromConfiguredLocation() {
+        contextRunner.withPropertyValues("mini-fsm.locations=classpath:custom/custom.json")
+                .run(context -> {
+                    assertNull(context.getStartupFailure());
+                    FSM fsm = FSMFactory.get("custom-json");
+                    assertNotNull(fsm);
+                    assertTrue(fsm.canJump("created", "paid"));
+                    assertFalse(fsm.canJump("paid", "created"));
+                });
+    }
+
+    @Test
+    public void loadsXmlAndJsonFromConfiguredLocations() {
+        contextRunner.withPropertyValues(
+                        "mini-fsm.locations=classpath:custom/custom.xml,classpath:custom/custom.json")
+                .run(context -> {
+                    assertNull(context.getStartupFailure());
+                    FSM xmlFsm = FSMFactory.get("custom");
+                    assertNotNull(xmlFsm);
+                    assertTrue(xmlFsm.canJump("created", "paid"));
+                    FSM jsonFsm = FSMFactory.get("custom-json");
+                    assertNotNull(jsonFsm);
+                    assertTrue(jsonFsm.canJump("created", "paid"));
+                });
+    }
+
+    @Test
     public void registersEventHandlersFromContext() {
         contextRunner.withUserConfiguration(HandlerConfig.class).run(context -> {
             assertNull(context.getStartupFailure());
