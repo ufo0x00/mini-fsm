@@ -25,7 +25,7 @@ mini-fsm 只提供两个扩展点：`FSMTransition` 执行实际的转移动作�
 <dependency>
     <groupId>cn.ufo0x00</groupId>
     <artifactId>mini-fsm-core</artifactId>
-    <version>0.1.3</version>
+    <version>0.1.4</version>
 </dependency>
 ```
 
@@ -35,7 +35,7 @@ XML 和 JSON 定义的解析器（`FSMResolver`）位于 `mini-fsm-spring-boot` 
 <dependency>
     <groupId>cn.ufo0x00</groupId>
     <artifactId>mini-fsm-spring-boot</artifactId>
-    <version>0.1.3</version>
+    <version>0.1.4</version>
 </dependency>
 ```
 

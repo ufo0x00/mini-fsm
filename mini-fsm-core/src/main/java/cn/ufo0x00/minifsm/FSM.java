@@ -1,5 +1,8 @@
 package cn.ufo0x00.minifsm;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.List;
 import java.util.Objects;
 
@@ -8,6 +11,8 @@ import java.util.Objects;
  * 无状态：不保存当前节点，调用方每次传入起始与目标节点，状态机只做校验、转移与事件发布
  */
 public class FSM {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(FSM.class);
     /**
      * 状态机的ID
      */
@@ -51,6 +56,7 @@ public class FSM {
     public <T> void jump(String fromStateId, String toStateId, T jumpData, FSMTransition<T> transition) {
         if (Objects.isNull(transition)) {
             // 如果转移动作在业务上是不存在的，那么你为什么要执行jump，吃多了没事吗?
+            LOGGER.warn("FSM jump ignored, transition is null, fsmId is {}, fromStateId is {}, toStateId is {}", id, fromStateId, toStateId);
             return;
         }
         // 可以跳转就跳
