@@ -18,6 +18,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -214,7 +215,7 @@ public abstract class FSMBaseResolver {
      * state id 比较key：去两端空白并转小写
      */
     private static String key(String stateId) {
-        return FSMUtil.trimToEmpty(stateId).toLowerCase();
+        return FSMUtil.trimToEmpty(stateId).toLowerCase(Locale.ROOT);
     }
 
 }

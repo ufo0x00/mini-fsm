@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
@@ -111,7 +112,7 @@ public class FSMEventManager {
      * 事件名规范化：trim转空串后转小写
      */
     private static String normalize(String eventName) {
-        return FSMUtil.trimToEmpty(eventName).toLowerCase();
+        return FSMUtil.trimToEmpty(eventName).toLowerCase(Locale.ROOT);
     }
 
 }

@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -123,7 +124,7 @@ public class FSMXmlResolverTest {
                 + "<state id=\"s2\" type=\"End\"/>"
                 + "</fsm>");
         FSM fsm = FSMResolver.resolveXml(xml.getBytes(StandardCharsets.UTF_8)).get(0);
-        assertEquals(FSMConstant.STATE_TYPE_START, findState(fsm, "s1").getType().toLowerCase());
+        assertEquals(FSMConstant.STATE_TYPE_START, findState(fsm, "s1").getType().toLowerCase(Locale.ROOT));
         assertTrue(fsm.canJump("s1", "s2"));
         assertEquals("s1", fsm.getEdges().get(0).getFromId());
         assertEquals("S2", fsm.getEdges().get(0).getToId());

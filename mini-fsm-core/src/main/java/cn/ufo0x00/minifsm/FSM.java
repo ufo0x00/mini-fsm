@@ -50,6 +50,7 @@ public class FSM {
      */
     public <T> void jump(String fromStateId, String toStateId, T jumpData, FSMTransition<T> transition) {
         if (Objects.isNull(transition)) {
+            // 如果转移动作在业务上是不存在的，那么你为什么要执行jump，吃多了没事吗?
             return;
         }
         // 可以跳转就跳

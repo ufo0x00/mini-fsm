@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -115,7 +116,7 @@ public class FSMJsonResolverTest {
         String json = "[{\"id\":\"c\",\"states\":[{\"id\":\"s1\",\"type\":\"START\"},"
                 + "{\"id\":\"s2\",\"type\":\"End\"}],\"edges\":[{\"fromId\":\"S1\",\"toId\":\"S2\"}]}]";
         FSM fsm = FSMResolver.resolveJson(json.getBytes(StandardCharsets.UTF_8)).get(0);
-        assertEquals(FSMConstant.STATE_TYPE_START, findState(fsm, "s1").getType().toLowerCase());
+        assertEquals(FSMConstant.STATE_TYPE_START, findState(fsm, "s1").getType().toLowerCase(Locale.ROOT));
         assertTrue(fsm.canJump("s1", "s2"));
         assertEquals("S1", fsm.getEdges().get(0).getFromId());
         assertEquals("S2", fsm.getEdges().get(0).getToId());
