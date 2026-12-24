@@ -202,7 +202,7 @@ public class JumpAuditHandler implements FSMEventHandler {
 FSMEventManager.register(new JumpAuditHandler());
 ```
 
-注册时，标注了注解且值非空的处理器会按事件名分桶；未标注、值为空或使用 lambda 的处理器进入全局列表。发布时先回调命名桶中的处理器，再回调全局列表中的处理器，已经在前者执行过的处理器会被跳过，不会重复调用。事件名匹配忽略大小写和首尾空白，注解中出现空白事件名会在注册时抛出 `FSMException`。单个处理器抛出异常只记录日志，不影响其他处理器，也不影响主流程。
+事件发布时，先执行 `@FSMEventListener` 中列出了该事件的处理器，再执行全局注册的处理器，同一个处理器只执行一次。
 
 ## Spring Boot 集成
 
