@@ -65,8 +65,8 @@ public class FSMTest {
         FSM fsm = buildFsm("fsm_test_jump_ok");
         List<FSMEvent> events = collectEvents("fsm_test_jump_ok");
         List<String> calls = new ArrayList<>();
-        fsm.jump("editing", "reviewing", "data-1",
-                (fromId, toId, data) -> calls.add("transition:" + fromId + "->" + toId + ":" + data + ":" + events.size()));
+        assertTrue(fsm.jump("editing", "reviewing", "data-1",
+                (fromId, toId, data) -> calls.add("transition:" + fromId + "->" + toId + ":" + data + ":" + events.size())));
 
         // 转移执行时before_jump已经发布，且transition拿到from/to/data
         assertEquals(Collections.singletonList("transition:editing->reviewing:data-1:1"), calls);
@@ -94,8 +94,8 @@ public class FSMTest {
     public void afterJumpEventCarriesEndStateFlag() {
         FSM fsm = buildFsm("fsm_test_jump_end");
         List<FSMEvent> events = collectEvents("fsm_test_jump_end");
-        fsm.jump("reviewing", "done", null, (fromId, toId, data) -> {
-        });
+        assertTrue(fsm.jump("reviewing", "done", null, (fromId, toId, data) -> {
+        }));
         assertEquals(2, events.size());
         FSMEvent after = events.get(1);
         assertEquals(FSMConstant.EVENT_NAME_AFTER_JUMP, after.getName());
@@ -108,7 +108,7 @@ public class FSMTest {
         FSM fsm = buildFsm("fsm_test_reject");
         List<FSMEvent> events = collectEvents("fsm_test_reject");
         AtomicBoolean executed = new AtomicBoolean(false);
-        fsm.jump("editing", "done", "data-2", (fromId, toId, data) -> executed.set(true));
+        assertFalse(fsm.jump("editing", "done", "data-2", (fromId, toId, data) -> executed.set(true)));
 
         assertFalse(executed.get());
         assertEquals(1, events.size());
@@ -145,7 +145,7 @@ public class FSMTest {
     public void nullTransitionReturnsSilently() {
         FSM fsm = buildFsm("fsm_test_null_transition");
         List<FSMEvent> events = collectEvents("fsm_test_null_transition");
-        fsm.jump("editing", "reviewing", null, null);
+        assertFalse(fsm.jump("editing", "reviewing", null, null));
         assertTrue(events.isEmpty());
     }
 
