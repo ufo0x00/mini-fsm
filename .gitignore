@@ -33,3 +33,7 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### mini-fsm ###
+# resources/mini-fsm 下的状态机配置只在本地放，不入库（避免打包进 jar 干扰业务）
+**/resources/mini-fsm/
