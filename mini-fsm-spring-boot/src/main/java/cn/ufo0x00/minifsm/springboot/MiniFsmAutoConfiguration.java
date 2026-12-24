@@ -57,7 +57,7 @@ public class MiniFsmAutoConfiguration {
 
         @Override
         public void afterPropertiesSet() {
-            loadFsms();
+            loadFSMList();
         }
 
         @Override
@@ -65,7 +65,7 @@ public class MiniFsmAutoConfiguration {
             registerEventHandlers();
         }
 
-        private void loadFsms() {
+        private void loadFSMList() {
             ResourcePatternResolver resourceResolver = new PathMatchingResourcePatternResolver(applicationContext);
             List<String> locations = properties.getLocations();
             if (FSMUtil.isEmpty(locations)) {

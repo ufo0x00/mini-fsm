@@ -52,12 +52,13 @@ public class FSM {
      * @param jumpData    状态转移时的数据
      * @param transition  状态转移
      * @param <T>
+     * @return true代表跳转成功，false代表跳转失败
      */
-    public <T> void jump(String fromStateId, String toStateId, T jumpData, FSMTransition<T> transition) {
+    public <T> boolean jump(String fromStateId, String toStateId, T jumpData, FSMTransition<T> transition) {
         if (Objects.isNull(transition)) {
             // 如果转移动作在业务上是不存在的，那么你为什么要执行jump，吃多了没事吗?
             LOGGER.warn("FSM jump ignored, transition is null, fsmId is {}, fromStateId is {}, toStateId is {}", id, fromStateId, toStateId);
-            return;
+            return false;
         }
         // 可以跳转就跳
         if (canJump(fromStateId, toStateId)) {
@@ -70,9 +71,11 @@ public class FSM {
             }
             // 跳转后的事件发布，只有转移成功才发布
             FSMEventManager.publish(buildEvent(FSMConstant.EVENT_NAME_AFTER_JUMP, fromStateId, toStateId, jumpData));
+            return true;
         } else {
             // 禁止跳转的事件
             FSMEventManager.publish(buildEvent(FSMConstant.EVENT_NAME_REJECT_JUMP, fromStateId, toStateId, jumpData));
+            return false;
         }
     }
 
