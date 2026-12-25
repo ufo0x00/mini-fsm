@@ -43,22 +43,22 @@ public class FSMJsonResolverTest {
         assertEquals(7, fsm.getEdges().size());
 
         // 状态类型与名称
-        assertEquals(FSMConstant.STATE_TYPE_START, findState(fsm, "uploding").getType());
-        assertEquals("资料上传中", findState(fsm, "uploding").getName());
+        assertEquals(FSMConstant.STATE_TYPE_START, findState(fsm, "uploading").getType());
+        assertEquals("资料上传中", findState(fsm, "uploading").getName());
         assertEquals(FSMConstant.STATE_TYPE_NORMAL, findState(fsm, "reviewing").getType());
         assertEquals(FSMConstant.STATE_TYPE_NORMAL, findState(fsm, "rejected").getType());
         assertEquals(FSMConstant.STATE_TYPE_END, findState(fsm, "finished").getType());
         assertEquals(FSMConstant.STATE_TYPE_END, findState(fsm, "canceled").getType());
 
         // 边
-        assertTrue(fsm.canJump("uploding", "reviewing"));
-        assertTrue(fsm.canJump("uploding", "canceled"));
+        assertTrue(fsm.canJump("uploading", "reviewing"));
+        assertTrue(fsm.canJump("uploading", "canceled"));
         assertTrue(fsm.canJump("reviewing", "rejected"));
         assertTrue(fsm.canJump("reviewing", "finished"));
         assertTrue(fsm.canJump("reviewing", "canceled"));
         assertTrue(fsm.canJump("rejected", "canceled"));
-        assertTrue(fsm.canJump("rejected", "uploding"));
-        assertFalse(fsm.canJump("uploding", "finished"));
+        assertTrue(fsm.canJump("rejected", "uploading"));
+        assertFalse(fsm.canJump("uploading", "finished"));
         assertFalse(fsm.canJump("finished", "canceled"));
     }
 

@@ -3,7 +3,7 @@
     "id": "review",
     "states": [
       {
-        "id": "uploding",
+        "id": "uploading",
         "name": "资料上传中",
         "type": "start"
       },
@@ -30,11 +30,11 @@
     ],
     "edges": [
       {
-        "fromId": "uploding",
+        "fromId": "uploading",
         "toId": "reviewing"
       },
       {
-        "fromId": "uploding",
+        "fromId": "uploading",
         "toId": "canceled"
       },
       {
@@ -55,7 +55,7 @@
       },
       {
         "fromId": "rejected",
-        "toId": "uploding"
+        "toId": "uploading"
       }
     ]
   }

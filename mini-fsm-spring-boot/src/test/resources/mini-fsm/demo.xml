@@ -2,7 +2,7 @@
 <fsm-list>
     <fsm id="review">
         <!-- type代表节点的类型，只有三类：起点、终点、中间节点，默认就是中间节点 -->
-        <state id="uploding" name="资料上传中" type="start">
+        <state id="uploading" name="资料上传中" type="start">
             <jump to="reviewing"/>
             <jump to="canceled"/>
         </state>
@@ -15,7 +15,7 @@
 
         <state id="rejected" name="审查不通过">
             <jump to="canceled"/>
-            <jump to="uploding"/>
+            <jump to="uploading"/>
         </state>
 
         <state id="finished" name="审查通过" type="end"/>

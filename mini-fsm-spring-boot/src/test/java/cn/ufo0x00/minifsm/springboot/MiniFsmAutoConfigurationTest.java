@@ -25,8 +25,8 @@ public class MiniFsmAutoConfigurationTest {
             assertNull(context.getStartupFailure());
             FSM fsm = FSMFactory.get("review");
             assertNotNull(fsm);
-            assertTrue(fsm.canJump("uploding", "reviewing"));
-            assertFalse(fsm.canJump("uploding", "finished"));
+            assertTrue(fsm.canJump("uploading", "reviewing"));
+            assertFalse(fsm.canJump("uploading", "finished"));
         });
     }
 
@@ -75,7 +75,7 @@ public class MiniFsmAutoConfigurationTest {
             HandlerMarker marker = context.getBean(HandlerMarker.class);
             FSM fsm = FSMFactory.get("review");
             assertNotNull(fsm);
-            assertTrue(fsm.jump("uploding", "reviewing", "data", (fromId, toId, data) -> {
+            assertTrue(fsm.jump("uploading", "reviewing", "data", (fromId, toId, data) -> {
             }));
             assertTrue(marker.handled);
         });

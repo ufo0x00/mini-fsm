@@ -50,7 +50,7 @@ XML 和 JSON 定义的解析器（`FSMResolver`）位于 `mini-fsm-spring-boot` 
 <fsm-list>
     <fsm id="review">
         <!-- type 表示节点类型，取值为 start、end、normal，省略时默认为 normal -->
-        <state id="uploding" name="资料上传中" type="start">
+        <state id="uploading" name="资料上传中" type="start">
             <jump to="reviewing"/>
             <jump to="canceled"/>
         </state>
@@ -63,7 +63,7 @@ XML 和 JSON 定义的解析器（`FSMResolver`）位于 `mini-fsm-spring-boot` 
 
         <state id="rejected" name="审查不通过">
             <jump to="canceled"/>
-            <jump to="uploding"/>
+            <jump to="uploading"/>
         </state>
 
         <state id="finished" name="审查通过" type="end"/>
@@ -88,20 +88,20 @@ XML 由以下四种元素组成：
   {
     "id": "review",
     "states": [
-      { "id": "uploding", "name": "资料上传中", "type": "start" },
+      { "id": "uploading", "name": "资料上传中", "type": "start" },
       { "id": "reviewing", "name": "审查中", "type": "normal" },
       { "id": "rejected", "name": "审查不通过", "type": "normal" },
       { "id": "finished", "name": "审查通过", "type": "end" },
       { "id": "canceled", "name": "审查取消", "type": "end" }
     ],
     "edges": [
-      { "fromId": "uploding", "toId": "reviewing" },
-      { "fromId": "uploding", "toId": "canceled" },
+      { "fromId": "uploading", "toId": "reviewing" },
+      { "fromId": "uploading", "toId": "canceled" },
       { "fromId": "reviewing", "toId": "rejected" },
       { "fromId": "reviewing", "toId": "finished" },
       { "fromId": "reviewing", "toId": "canceled" },
       { "fromId": "rejected", "toId": "canceled" },
-      { "fromId": "rejected", "toId": "uploding" }
+      { "fromId": "rejected", "toId": "uploading" }
     ]
   }
 ]
@@ -142,7 +142,7 @@ for (FSM fsm : fsms) {
 
 // 业务代码中，当前状态由业务自己保存（例如 order.status）
 FSM fsm = FSMFactory.get("review");
-String from = order.getStatus();          // 例如 "uploding"
+String from = order.getStatus();          // 例如 "uploading"
 String to = "reviewing";
 
 fsm.jump(from, to, new ReviewCmd(order.getId()), (fromStateId, toStateId, cmd) -> {
@@ -166,7 +166,7 @@ if (fsm.canJump(from, to)) { ... }
 | 允许跳转 | `true` | 依次发布 `before_jump` 事件、执行 `transition.jump(fromStateId, toStateId, data)`、发布 `after_jump` 事件 |
 | transition 执行时抛异常 | 抛出 `FSMException` | 包装原始异常抛出，`after_jump` 事件不会发布 |
 
-状态 ID 和状态类型的比较都先去除首尾空白，再忽略大小写。例如 `canJump("UPLODING", "Reviewing")` 同样返回 `true`。
+状态 ID 和状态类型的比较都先去除首尾空白，再忽略大小写。例如 `canJump("UPLOADING", "Reviewing")` 同样返回 `true`。
 
 fsm id 在 `FSM` 构造时统一 trim 并转小写，`FSMFactory.register(fsm)` 以规范化后的 id 注册（重复注册覆盖），`FSMFactory.get` 同样忽略大小写与首尾空白：`FSMFactory.get("REVIEW")` 与 `get("review")` 等价。
 
