@@ -206,20 +206,15 @@ FSMEventManager.register(new JumpAuditHandler());
 
 ## Spring Boot 集成
 
-引入 `mini-fsm-spring-boot` 后自动装配生效，不需要额外编写配置类。同一份代码同时支持 Spring Boot 2 与 Spring Boot 3：Boot 2 通过 `META-INF/spring.factories` 发现自动装配类，Boot 3 通过 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` 发现，两个文件都打包在 jar 中。启动过程依次完成两件事：
+引入 `mini-fsm-spring-boot` 依赖，自动装配生效，同时支持 Spring Boot 2 和 Spring Boot 3。
 
-1. 按配置的资源位置解析 XML/JSON 定义，将每个状态机注册到 `FSMFactory`，注册 key 为 `fsm` 的 `id`；按文件扩展名选择解析方式，`.xml` 走 `FSMResolver.resolveXml`，`.json` 走 `FSMResolver.resolveJson`
-2. 将容器中所有 `FSMEventHandler` 类型的 Bean 注册到 `FSMEventManager`
+**1. 放置状态机定义**
 
-配置项只有一个，且为可选：
+将 XML 或 JSON 文件放在 `src/main/resources/mini-fsm/` 下即可被自动加载。默认扫描路径可通过 `mini-fsm.locations` 配置覆盖。
 
-```properties
-# 状态机定义资源位置（支持 xml 与 json），支持 Spring 资源模式，
-# 默认为 classpath*:mini-fsm/*.xml,classpath*:mini-fsm/*.json
-mini-fsm.locations=classpath*:mini-fsm/*.xml,classpath*:mini-fsm/*.json,file:/etc/mini-fsm/order.xml
-```
+**2. 声明事件处理器（可选）**
 
-将 XML 或 JSON 定义放在 `src/main/resources/mini-fsm/` 下即可被默认路径扫描到（测试模块的 `src/test/resources/mini-fsm/demo.xml` 即按此方式加载）。事件处理器声明为 Bean 即可自动注册：
+用 `@Component` 和 `@FSMEventListener` 标注类即可自动注册：
 
 ```java
 @Component
@@ -230,44 +225,47 @@ public class AfterJumpNotifier implements FSMEventHandler {
 }
 ```
 
-运行期用法与 core 模块一致，仍然通过 `FSMFactory.get("review").jump(...)` 调用。
+**3. 使用状态机**
 
-Spring Boot 版本由根 pom 的 `dependencyManagement` 导入 `spring-boot-dependencies` BOM 统一管理，各模块不单独指定版本：
+运行期用法与 core 模块一致：`FSMFactory.get("review").jump(...)`。
 
-| 构建 | BOM 版本 | 要求 JDK | 用途 |
+**版本支持**
+
+| 构建方式 | Spring Boot | JDK | 说明 |
 | --- | --- | --- | --- |
-| 默认（Boot 2） | `2.7.18` | 8+ | 发布产物，同时兼容 Boot 2 与 Boot 3 应用 |
-| `-Pboot3`（Boot 3） | `3.3.4` | 17+ | 以 Boot 3 依赖编译并运行同一套测试，做兼容性验证 |
+| 默认 | 2.7.18 | 8+ | 发布版本，同时兼容 Boot 2 与 Boot 3 应用 |
+| `-Pboot3` | 3.3.4 | 17+ | 验证 Boot 3 兼容性 |
 
-spring-boot 模块只使用了 Boot 2 时代就存在的自动装配 API（`@Configuration`、`@ConditionalOnClass`、`ApplicationContextRunner` 等），因此默认构建出的 Java 8 字节码 jar 在 Boot 3 应用（JDK 17+）中同样可以直接使用，`boot3` profile 只是把依赖切换到 Boot 3 来验证这一点。发布请使用默认 profile；两个 BOM 版本都可以用 `-Dspring-boot.version=...` 临时覆盖。
-
-日志依赖与 Spring Boot 版本解耦：core 只依赖 `slf4j-api`，编译基线为 1.7.36（用 slf4j 1.x API 编写的代码在 1.7 与 2.x 运行时上都可运行），不绑定任何日志实现。宿主应用中由宿主自己的 Spring Boot BOM 决定 slf4j-api 与日志实现的版本：Boot 2 使用 slf4j 1.7.x + logback 1.2.x，Boot 3 使用 slf4j 2.x + logback 1.4+/1.5.x，两者都能正常输出日志；`-Pboot3` 构建下 slf4j-api 也切换到与 Boot 3 对齐的 2.0.16。
+日志依赖与 Spring Boot 版本解耦：core 用 slf4j-api 1.7.36 编译，宿主应用的 Spring Boot BOM 决定运行时 slf4j 与日志实现版本（Boot 2 用 slf4j 1.7.x + logback 1.2，Boot 3 用 slf4j 2.x + logback 1.4+）。
 
 ## 开发
 
 ### 构建与测试
 
+**默认构建**（Spring Boot 2.7.18，JDK 8+）：
 ```bash
-# 默认：Spring Boot 2.7.18，JDK 8 及以上
-mvn test
-# Spring Boot 3.3.4 兼容性验证，JDK 17 及以上
-mvn -Pboot3 test
+mvn clean test
+mvn clean package
 ```
 
-源码按 JDK 8 编译（默认 profile，产物为 Java 8 字节码，可在 JDK 8、17、21 上运行），`boot3` profile 以 JDK 17 为目标编译并针对 Boot 3 运行同一套测试。core 模块只依赖 slf4j-api，spring-boot 模块额外依赖 gson（版本由 Spring Boot BOM 统一管理）。测试用例为 JUnit 4 写法，spring-boot 模块通过 vintage 引擎在 Boot 2.7+ / Boot 3 的 JUnit Platform 上执行。core 的测试覆盖工具类、工厂、事件管理、跳转语义；spring-boot 模块的测试覆盖自动装配、自动装配元数据和 XML/JSON 解析校验。
+**Boot 3 验证**（JDK 17+）：
+```bash
+mvn -Pboot3 clean test
+```
+
+产物为 Java 8 字节码，可在 JDK 8、17、21 上运行。发布请用默认 profile。
 
 ### 代码约定
 
-- 空值判断使用 `Objects.isNull` / `Objects.nonNull`；字符串判空使用 `FSMUtil.isBlank`，集合、Map 和数组判空使用 `FSMUtil.isEmpty`
-- 字符串比较统一使用 `FSMUtil.equalsIgnoreCase`，该方法先去除首尾空白再忽略大小写比较，任一参数为空白时返回 `false`
-- 解析器结构：`FSMResolver` 是唯一对外门户（`resolveXml` / `resolveJson`）；父类 `FSMBaseResolver` 负责入参判空、异常包装和全部校验逻辑（XML 与 JSON 共用）；`FSMXmlResolver` / `FSMJsonResolver` 继承父类，只实现 `parse`（解析成 `List<FSM>` 并补齐缺省值）。校验逻辑不分散到 `FSM` 等模型类
-- 新增事件类型时，在 `FSMConstant` 中添加事件名常量，并在 `FSM.jump` 中发布
-- 不使用 XML/JSON 定义时，可以直接构造 `new FSM(id, states, edges)`，再调用 `FSMFactory.register(fsm.getId(), fsm)` 注册
+- 空值判断用 `Objects.isNull/nonNull`，字符串判空用 `FSMUtil.isBlank`，集合判空用 `FSMUtil.isEmpty`
+- 字符串比较用 `FSMUtil.equalsIgnoreCase`（trim + 忽略大小写）
+- 解析器结构：`FSMResolver` 是对外唯一入口；`FSMBaseResolver` 负责校验；子类 `FSMXmlResolver` / `FSMJsonResolver` 只实现 `parse`
+- 新增事件时在 `FSMConstant` 添加常量，在 `FSM.jump` 中发布
+- 直接构造状态机：`new FSM(id, states, edges)` + `FSMFactory.register()`
 
-## 已知事项
+### 测试隔离
 
-- `FSMFactory` 和 `FSMEventManager` 使用静态全局容器，单元测试中注册的数据会在不同用例间残留。编写测试时应使用独立的 fsmId 或事件名进行隔离。
-- 事件处理器是 Spring 代理对象时：CGLIB 子类代理能继承 `@FSMEventListener`（该注解带有 `@Inherited`），JDK 接口动态代理无法获取注解，会按全局处理器注册。这只影响分桶优化，不影响正确性。
+静态容器（`FSMFactory`、`FSMEventManager`）会在用例间残留数据，测试时用独立的 fsmId 或事件名隔离。
 
 ## License
 
