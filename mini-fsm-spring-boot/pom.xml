@@ -4,7 +4,7 @@
     <parent>
         <groupId>cn.ufo0x00</groupId>
         <artifactId>mini-fsm</artifactId>
-        <version>0.1.4</version>
+        <version>0.1.5</version>
     </parent>
 
     <artifactId>mini-fsm-spring-boot</artifactId>
@@ -38,6 +38,18 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- 测试用例是 JUnit 4 写法；Boot 2.7+ 与 Boot 3 的 starter-test 只带 JUnit 5，
+             用 vintage 引擎让 JUnit Platform 执行 JUnit 4 用例（vintage 版本由 Boot BOM 管理） -->
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.vintage</groupId>
+            <artifactId>junit-vintage-engine</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

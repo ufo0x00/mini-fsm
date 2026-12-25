@@ -6,7 +6,7 @@
 
     <groupId>cn.ufo0x00</groupId>
     <artifactId>mini-fsm</artifactId>
-    <version>0.1.4</version>
+    <version>0.1.5</version>
     <packaging>pom</packaging>
 
     <name>mini-fsm</name>
@@ -43,9 +43,12 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
-        <slf4j.version>2.0.18</slf4j.version>
-        <!-- Spring Boot 版本统一在此管理，可按需覆盖（-Dspring-boot.version=... 或直接改这里） -->
-        <spring-boot.version>2.0.7.RELEASE</spring-boot.version>
+        <!-- 编译基线取 slf4j 1.x：1.x 编写的代码在 slf4j 1.7 与 2.x 运行时上都可运行，
+             具体使用哪个 slf4j-api 版本由宿主应用的 Spring Boot BOM 决定 -->
+        <slf4j.version>1.7.36</slf4j.version>
+        <junit.version>4.13.2</junit.version>
+        <!-- 默认面向 Spring Boot 2；-Pboot3 切换到 Spring Boot 3（版本统一在此管理，可按需覆盖 -Dspring-boot.version=...） -->
+        <spring-boot.version>2.7.18</spring-boot.version>
         <!-- settings.xml 中 Sonatype token 对应的 <server> id（Central Portal 的 publishingServerId） -->
         <sonatype.server.id>sonatype</sonatype.server.id>
         <!-- gpg可执行文件：默认走PATH里的gpg；Windows未配PATH可改成完整路径（用正斜杠），如 C:/Program Files/GnuPG/bin/gpg.exe -->
@@ -64,6 +67,11 @@
                 <artifactId>slf4j-api</artifactId>
                 <version>${slf4j.version}</version>
             </dependency>
+            <dependency>
+                <groupId>junit</groupId>
+                <artifactId>junit</artifactId>
+                <version>${junit.version}</version>
+            </dependency>
             <!-- 导入 Spring Boot BOM，模块内不写死任何 Spring 依赖版本 -->
             <dependency>
                 <groupId>org.springframework.boot</groupId>
@@ -77,6 +85,12 @@
 
     <build>
         <plugins>
+            <!-- Boot 2.7+ / Boot 3 的测试通过 JUnit Platform（vintage 引擎）执行 JUnit 4 用例，需要新版本 surefire -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
+            </plugin>
             <!-- 发布 Maven Central 要求附带源码包 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -145,4 +159,19 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- Spring Boot 3 兼容性构建：与默认的 Boot 2 构建共用同一份源码和自动装配元数据，
+             仅切换 BOM、slf4j 版本与字节码目标（Boot 3 要求 JDK 17+） -->
+        <profile>
+            <id>boot3</id>
+            <properties>
+                <spring-boot.version>3.3.4</spring-boot.version>
+                <!-- Boot 3 自带 logback 1.4+/1.5+，只接受 slf4j 2.x 绑定，故此处切到 2.x -->
+                <slf4j.version>2.0.16</slf4j.version>
+                <maven.compiler.source>17</maven.compiler.source>
+                <maven.compiler.target>17</maven.compiler.target>
+            </properties>
+        </profile>
+    </profiles>
 </project>

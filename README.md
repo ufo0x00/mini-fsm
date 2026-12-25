@@ -25,7 +25,7 @@ mini-fsm 只提供两个扩展点：`FSMTransition` 执行实际的转移动作�
 <dependency>
     <groupId>cn.ufo0x00</groupId>
     <artifactId>mini-fsm-core</artifactId>
-    <version>0.1.4</version>
+    <version>0.1.5</version>
 </dependency>
 ```
 
@@ -35,7 +35,7 @@ XML 和 JSON 定义的解析器（`FSMResolver`）位于 `mini-fsm-spring-boot` 
 <dependency>
     <groupId>cn.ufo0x00</groupId>
     <artifactId>mini-fsm-spring-boot</artifactId>
-    <version>0.1.4</version>
+    <version>0.1.5</version>
 </dependency>
 ```
 
@@ -206,7 +206,7 @@ FSMEventManager.register(new JumpAuditHandler());
 
 ## Spring Boot 集成
 
-引入 `mini-fsm-spring-boot` 后自动装配生效（通过 `META-INF/spring.factories` 注册），不需要额外编写配置类。启动过程依次完成两件事：
+引入 `mini-fsm-spring-boot` 后自动装配生效，不需要额外编写配置类。同一份代码同时支持 Spring Boot 2 与 Spring Boot 3：Boot 2 通过 `META-INF/spring.factories` 发现自动装配类，Boot 3 通过 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` 发现，两个文件都打包在 jar 中。启动过程依次完成两件事：
 
 1. 按配置的资源位置解析 XML/JSON 定义，将每个状态机注册到 `FSMFactory`，注册 key 为 `fsm` 的 `id`；按文件扩展名选择解析方式，`.xml` 走 `FSMResolver.resolveXml`，`.json` 走 `FSMResolver.resolveJson`
 2. 将容器中所有 `FSMEventHandler` 类型的 Bean 注册到 `FSMEventManager`
@@ -219,7 +219,7 @@ FSMEventManager.register(new JumpAuditHandler());
 mini-fsm.locations=classpath*:mini-fsm/*.xml,classpath*:mini-fsm/*.json,file:/etc/mini-fsm/order.xml
 ```
 
-将 XML 或 JSON 定义放在 `src/main/resources/mini-fsm/` 下即可被默认路径扫描到（模块自带的 `demo.xml` 和 `demo.json` 即按此方式加载）。事件处理器声明为 Bean 即可自动注册：
+将 XML 或 JSON 定义放在 `src/main/resources/mini-fsm/` 下即可被默认路径扫描到（测试模块的 `src/test/resources/mini-fsm/demo.xml` 即按此方式加载）。事件处理器声明为 Bean 即可自动注册：
 
 ```java
 @Component
@@ -232,17 +232,29 @@ public class AfterJumpNotifier implements FSMEventHandler {
 
 运行期用法与 core 模块一致，仍然通过 `FSMFactory.get("review").jump(...)` 调用。
 
-Spring Boot 版本由根 pom 的 `dependencyManagement` 导入 `spring-boot-dependencies` BOM 统一管理，各模块不单独指定版本。默认版本为 `2.0.7.RELEASE`，可以通过 `-Dspring-boot.version=...` 覆盖，或直接修改根 pom 中的属性。
+Spring Boot 版本由根 pom 的 `dependencyManagement` 导入 `spring-boot-dependencies` BOM 统一管理，各模块不单独指定版本：
+
+| 构建 | BOM 版本 | 要求 JDK | 用途 |
+| --- | --- | --- | --- |
+| 默认（Boot 2） | `2.7.18` | 8+ | 发布产物，同时兼容 Boot 2 与 Boot 3 应用 |
+| `-Pboot3`（Boot 3） | `3.3.4` | 17+ | 以 Boot 3 依赖编译并运行同一套测试，做兼容性验证 |
+
+spring-boot 模块只使用了 Boot 2 时代就存在的自动装配 API（`@Configuration`、`@ConditionalOnClass`、`ApplicationContextRunner` 等），因此默认构建出的 Java 8 字节码 jar 在 Boot 3 应用（JDK 17+）中同样可以直接使用，`boot3` profile 只是把依赖切换到 Boot 3 来验证这一点。发布请使用默认 profile；两个 BOM 版本都可以用 `-Dspring-boot.version=...` 临时覆盖。
+
+日志依赖与 Spring Boot 版本解耦：core 只依赖 `slf4j-api`，编译基线为 1.7.36（用 slf4j 1.x API 编写的代码在 1.7 与 2.x 运行时上都可运行），不绑定任何日志实现。宿主应用中由宿主自己的 Spring Boot BOM 决定 slf4j-api 与日志实现的版本：Boot 2 使用 slf4j 1.7.x + logback 1.2.x，Boot 3 使用 slf4j 2.x + logback 1.4+/1.5.x，两者都能正常输出日志；`-Pboot3` 构建下 slf4j-api 也切换到与 Boot 3 对齐的 2.0.16。
 
 ## 开发
 
 ### 构建与测试
 
 ```bash
+# 默认：Spring Boot 2.7.18，JDK 8 及以上
 mvn test
+# Spring Boot 3.3.4 兼容性验证，JDK 17 及以上
+mvn -Pboot3 test
 ```
 
-源码按 JDK 8 编译，core 模块只依赖 slf4j-api，spring-boot 模块额外依赖 gson（版本由 Spring Boot BOM 统一管理）。core 的测试覆盖工具类、工厂、事件管理、跳转语义；spring-boot 模块的测试覆盖自动装配和 XML/JSON 解析校验。
+源码按 JDK 8 编译（默认 profile，产物为 Java 8 字节码，可在 JDK 8、17、21 上运行），`boot3` profile 以 JDK 17 为目标编译并针对 Boot 3 运行同一套测试。core 模块只依赖 slf4j-api，spring-boot 模块额外依赖 gson（版本由 Spring Boot BOM 统一管理）。测试用例为 JUnit 4 写法，spring-boot 模块通过 vintage 引擎在 Boot 2.7+ / Boot 3 的 JUnit Platform 上执行。core 的测试覆盖工具类、工厂、事件管理、跳转语义；spring-boot 模块的测试覆盖自动装配、自动装配元数据和 XML/JSON 解析校验。
 
 ### 代码约定
 
@@ -256,7 +268,6 @@ mvn test
 
 - `FSMFactory` 和 `FSMEventManager` 使用静态全局容器，单元测试中注册的数据会在不同用例间残留。编写测试时应使用独立的 fsmId 或事件名进行隔离。
 - 事件处理器是 Spring 代理对象时：CGLIB 子类代理能继承 `@FSMEventListener`（该注解带有 `@Inherited`），JDK 接口动态代理无法获取注解，会按全局处理器注册。这只影响分桶优化，不影响正确性。
-- core 使用的 slf4j-api 为 2.x，与 Spring Boot 2.0.7 自带的 logback 1.2.x 绑定不兼容，日志输出会走 NOP，没有任何日志。宿主应用如需日志，应改用 logback 1.3+ 或其他 slf4j 2.x 绑定。
 
 ## License
 

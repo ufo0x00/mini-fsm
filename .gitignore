@@ -35,5 +35,6 @@ build/
 .DS_Store
 
 ### mini-fsm ###
-# resources/mini-fsm 下的状态机配置只在本地放，不入库（避免打包进 jar 干扰业务）
-**/resources/mini-fsm/
+# 主源码 resources/mini-fsm 下的状态机配置只在本地放，不入库（避免打包进 jar 干扰业务）；
+# 测试资源 resources/mini-fsm 是回归测试夹具，照常入库
+**/src/main/resources/mini-fsm/
