@@ -92,5 +92,4 @@ public class FSMUtil implements FSMConstant {
     public static String trimToLowerCase(String str) {
         return trimToEmpty(str).toLowerCase(Locale.ROOT);
     }
-
 }

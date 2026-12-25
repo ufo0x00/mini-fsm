@@ -44,7 +44,7 @@ public final class FSMFactory {
         if (FSMUtil.isBlank(id)) {
             return null;
         }
-        return FSM_FACTORY.get(FSMUtil.trimToLowerCase(id.trim()));
+        return FSM_FACTORY.get(FSMUtil.trimToLowerCase(id));
     }
 
 }

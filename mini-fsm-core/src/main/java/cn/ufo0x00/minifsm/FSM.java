@@ -3,6 +3,7 @@ package cn.ufo0x00.minifsm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -28,18 +29,28 @@ public class FSM {
 
     public FSM(String id, List<FSMState> states, List<FSMEdge> edges) {
         this.id = FSMUtil.trimToLowerCase(id);
-        this.states = states;
-        this.edges = edges;
+        this.states = Collections.unmodifiableList(states);
+        this.edges = Collections.unmodifiableList(edges);
     }
 
     public String getId() {
         return id;
     }
 
+    /**
+     * 获取有限状态机的状态集合
+     *
+     * @return
+     */
     public List<FSMState> getStates() {
         return states;
     }
 
+    /**
+     * 获取有限状态机的边集合
+     *
+     * @return
+     */
     public List<FSMEdge> getEdges() {
         return edges;
     }

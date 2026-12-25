@@ -216,7 +216,7 @@ FSMEventManager.register(new JumpAuditHandler());
 
 **2. 声明事件处理器（可选）**
 
-用 `@Component` 和 `@FSMEventListener` 标注类即可自动注册：
+事件处理器声明为 Spring Bean（如 `@Component`）即自动注册，默认接收全部事件；`@FSMEventListener` 是可选的，标注后只接收列出的事件：
 
 ```java
 @Component
