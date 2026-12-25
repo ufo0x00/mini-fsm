@@ -240,6 +240,10 @@ public class AfterJumpNotifier implements FSMEventHandler {
 
 日志依赖与 Spring Boot 版本解耦：core 用 slf4j-api 1.7.36 编译，宿主应用的 Spring Boot BOM 决定运行时 slf4j 与日志实现版本（Boot 2 用 slf4j 1.7.x + logback 1.2，Boot 3 用 slf4j 2.x + logback 1.4+）。
 
+## AI 使用规范
+
+仓库内置面向 AI 智能体的使用规范 [skills/mini-fsm/SKILL.md](skills/mini-fsm/SKILL.md)，涵盖无状态心智模型、集成步骤、jump 返回值等易错点和扩展边界。业务项目将其复制到 `.claude/skills/mini-fsm/SKILL.md` 即可在集成时自动约束用法（仅引 Maven 依赖不会自动生效）。
+
 ## 开发
 
 ### 构建与测试
