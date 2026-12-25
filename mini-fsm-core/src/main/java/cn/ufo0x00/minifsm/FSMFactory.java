@@ -22,17 +22,16 @@ public final class FSMFactory {
     /**
      * 注册状态机，重复注册时覆盖
      *
-     * @param name 状态机ID
-     * @param fsm  状态机
+     * @param fsm 状态机
      */
-    public static void register(final String name, final FSM fsm) {
-        if (FSMUtil.isBlank(name)) {
-            throw new FSMException("FSM register error, name is blank");
-        }
+    public static void register(final FSM fsm) {
         if (Objects.isNull(fsm)) {
-            throw new FSMException("FSM register error, fsm is null, name is " + name);
+            throw new FSMException("FSM register error, fsm is null");
         }
-        FSM_FACTORY.put(name.trim(), fsm);
+        if (FSMUtil.isBlank(fsm.getId())) {
+            throw new FSMException("FSM register error, fsm id is blank");
+        }
+        FSM_FACTORY.put(fsm.getId(), fsm);
     }
 
     /**
@@ -45,7 +44,7 @@ public final class FSMFactory {
         if (FSMUtil.isBlank(id)) {
             return null;
         }
-        return FSM_FACTORY.get(id.trim());
+        return FSM_FACTORY.get(FSMUtil.trimToLowerCase(id.trim()));
     }
 
 }

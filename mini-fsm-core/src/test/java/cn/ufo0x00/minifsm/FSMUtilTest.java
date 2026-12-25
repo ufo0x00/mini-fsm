@@ -36,6 +36,14 @@ public class FSMUtilTest {
     }
 
     @Test
+    public void trimToLowerCase() {
+        assertEquals("", FSMUtil.trimToLowerCase(null));
+        assertEquals("", FSMUtil.trimToLowerCase("   "));
+        assertEquals("abc", FSMUtil.trimToLowerCase("  ABC  "));
+        assertEquals("abc", FSMUtil.trimToLowerCase("AbC"));
+    }
+
+    @Test
     public void isBlank() {
         assertTrue(FSMUtil.isBlank(null));
         assertTrue(FSMUtil.isBlank(""));

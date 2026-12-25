@@ -27,7 +27,7 @@ public class FSM {
     private final List<FSMEdge> edges;
 
     public FSM(String id, List<FSMState> states, List<FSMEdge> edges) {
-        this.id = id;
+        this.id = FSMUtil.trimToLowerCase(id);
         this.states = states;
         this.edges = edges;
     }

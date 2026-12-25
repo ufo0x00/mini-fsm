@@ -1,6 +1,7 @@
 package cn.ufo0x00.minifsm;
 
 import java.util.Collection;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -80,6 +81,16 @@ public class FSMUtil implements FSMConstant {
         left = trimToEmpty(left);
         right = trimToEmpty(right);
         return !isBlank(left) && !isBlank(right) && left.equalsIgnoreCase(right);
+    }
+
+    /**
+     * 转成小写
+     *
+     * @param str
+     * @return
+     */
+    public static String trimToLowerCase(String str) {
+        return trimToEmpty(str).toLowerCase(Locale.ROOT);
     }
 
 }

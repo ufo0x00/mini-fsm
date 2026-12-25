@@ -137,7 +137,7 @@ XML 解析的额外规则：根元素必须是 `<fsm-list>`，不允许出现上
 List<FSM> fsms = FSMResolver.resolveXml(new FileInputStream("review.xml"));
 List<FSM> jsonFsms = FSMResolver.resolveJson("[{\"id\":\"review\", ...}]");
 for (FSM fsm : fsms) {
-    FSMFactory.register(fsm.getId(), fsm);
+    FSMFactory.register(fsm);
 }
 
 // 业务代码中，当前状态由业务自己保存（例如 order.status）
@@ -157,16 +157,18 @@ fsm.jump(from, to, new ReviewCmd(order.getId()), (fromStateId, toStateId, cmd) -
 if (fsm.canJump(from, to)) { ... }
 ```
 
-`jump` 的行为如下：
+`jump` 返回 `boolean`：跳转成功返回 `true`，被拒绝或未执行返回 `false`。具体行为如下：
 
-| 情况 | 结果 |
-| --- | --- |
-| `transition` 为 `null` | 直接返回，不执行任何操作 |
-| `canJump(from, to)` 为 `false` | 只发布 `reject_jump` 事件，不执行 transition，也不抛异常 |
-| 允许跳转 | 依次发布 `before_jump` 事件、执行 `transition.jump(fromStateId, toStateId, data)`、发布 `after_jump` 事件 |
-| transition 执行时抛异常 | 包装为 `FSMException` 抛出，`after_jump` 事件不会发布 |
+| 情况 | 返回值 | 行为 |
+| --- | --- | --- |
+| `transition` 为 `null` | `false` | 记录 warn 日志，不发布事件，不执行任何操作 |
+| `canJump(from, to)` 为 `false` | `false` | 只发布 `reject_jump` 事件，不执行 transition，也不抛异常 |
+| 允许跳转 | `true` | 依次发布 `before_jump` 事件、执行 `transition.jump(fromStateId, toStateId, data)`、发布 `after_jump` 事件 |
+| transition 执行时抛异常 | 抛出 `FSMException` | 包装原始异常抛出，`after_jump` 事件不会发布 |
 
 状态 ID 和状态类型的比较都先去除首尾空白，再忽略大小写。例如 `canJump("UPLODING", "Reviewing")` 同样返回 `true`。
+
+fsm id 在 `FSM` 构造时统一 trim 并转小写，`FSMFactory.register(fsm)` 以规范化后的 id 注册（重复注册覆盖），`FSMFactory.get` 同样忽略大小写与首尾空白：`FSMFactory.get("REVIEW")` 与 `get("review")` 等价。
 
 ### 事件监听
 
@@ -261,7 +263,7 @@ mvn -Pboot3 clean test
 - 字符串比较用 `FSMUtil.equalsIgnoreCase`（trim + 忽略大小写）
 - 解析器结构：`FSMResolver` 是对外唯一入口；`FSMBaseResolver` 负责校验；子类 `FSMXmlResolver` / `FSMJsonResolver` 只实现 `parse`
 - 新增事件时在 `FSMConstant` 添加常量，在 `FSM.jump` 中发布
-- 直接构造状态机：`new FSM(id, states, edges)` + `FSMFactory.register()`
+- 直接构造状态机：`new FSM(id, states, edges)` + `FSMFactory.register(fsm)`
 
 ### 测试隔离
 

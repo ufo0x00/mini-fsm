@@ -92,7 +92,7 @@ public class MiniFsmAutoConfiguration {
                     try (InputStream in = resource.getInputStream()) {
                         List<FSM> fsms = resolve(resource, in);
                         for (FSM fsm : fsms) {
-                            FSMFactory.register(fsm.getId(), fsm);
+                            FSMFactory.register(fsm);
                             LOGGER.info("mini fsm registered, id is {}", fsm.getId());
                         }
                     } catch (IOException e) {
